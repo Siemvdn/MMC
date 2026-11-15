@@ -63,7 +63,7 @@ export const ROUTES: readonly RouteDefinition[] = [
  * onderdeel van het chroom om de pagina heen, net als de menu-items, en niet
  * iets wat per pagina verschilt.
  */
-export const HEADER_ACTION = { label: '[TODO: knoptekst]', slug: 'contact' } as const;
+export const HEADER_ACTION = { label: 'Contact', slug: 'contact' } as const;
 
 /**
  * Het pad bij een slug.

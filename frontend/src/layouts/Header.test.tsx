@@ -24,10 +24,13 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: HEADER_ACTION.label })).toBeDefined();
   });
 
-  it('toont geen aparte Contact-link naast de aanvraagknop', () => {
+  it('heeft één link naar de contactpagina: de knop, geen aparte menulink ernaast', () => {
     renderHeader();
 
-    expect(screen.queryByRole('link', { name: 'Contact' })).toBeNull();
+    const contactLinks = screen.getAllByRole('link', { name: 'Contact' });
+
+    expect(contactLinks).toHaveLength(1);
+    expect(contactLinks[0]?.getAttribute('href')).toBe('/contact');
   });
 
   it('toont de bedrijfsnaam als link naar de homepage', () => {
