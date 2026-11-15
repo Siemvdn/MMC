@@ -8,6 +8,12 @@ export interface ImageFieldProps {
   image: string | null;
   imageAlt: string;
   csrfToken: string;
+  /**
+   * Of er een beschrijving bij de foto hoort. Standaard wel; alleen niet bij
+   * een afbeelding die puur decoratief is, zoals het logo naast de
+   * bedrijfsnaam (§14).
+   */
+  withDescription?: boolean;
   onChange: (image: string | null, imageAlt: string) => void;
 }
 
@@ -19,13 +25,19 @@ export interface ImageFieldProps {
  * gebruikt, en de server weigert zo'n sectie op te slaan (CLAUDE.md §14). Dat
  * wordt hier dus meteen gemeld, in plaats van pas bij het opslaan.
  */
-export function ImageField({ image, imageAlt, csrfToken, onChange }: ImageFieldProps) {
+export function ImageField({
+  image,
+  imageAlt,
+  csrfToken,
+  withDescription = true,
+  onChange,
+}: ImageFieldProps) {
   const { busy, upload } = useImageUpload(csrfToken);
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldId = useId();
 
   const hasImage = image !== null && image !== '';
-  const altIsMissing = hasImage && imageAlt.trim() === '';
+  const altIsMissing = withDescription && hasImage && imageAlt.trim() === '';
 
   async function handleFile(file: File): Promise<void> {
     const path = await upload(file);
@@ -94,7 +106,7 @@ export function ImageField({ image, imageAlt, csrfToken, onChange }: ImageFieldP
         )}
       </div>
 
-      {hasImage && (
+      {withDescription && hasImage && (
         <Field
           id={`${fieldId}-alt`}
           label="Beschrijving van de foto (verplicht)"

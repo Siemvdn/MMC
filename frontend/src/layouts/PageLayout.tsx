@@ -35,7 +35,11 @@ export function PageLayout({ currentSlug, site, children }: PageLayoutProps) {
         Naar de inhoud
       </a>
 
-      <Header businessName={resolvedSite.businessName} currentSlug={currentSlug} />
+      <Header
+        businessName={resolvedSite.businessName}
+        logo={resolvedSite.logo ?? null}
+        currentSlug={currentSlug}
+      />
 
       {/*
         Precies één <main> per pagina, en de inhoud zit erin. Schermlezers en

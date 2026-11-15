@@ -1,5 +1,5 @@
 import { ContactDetails } from '../components/features/ContactDetails';
-import { BrandMark } from '../components/ui/BrandMark';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { Placeholder } from '../components/ui/Placeholder';
 import { ROUTES, pathForSlug, type PageSlug } from '../constants/routes';
 import type { SiteContent } from '../types/content';
@@ -36,7 +36,7 @@ export function Footer({ site }: FooterProps) {
       <div className={styles.inner}>
         <div className={styles.brandColumn}>
           <span className={styles.brand}>
-            <BrandMark tone="inverted" />
+            <BrandLogo logo={site.logo} tone="inverted" />
             {name}
           </span>
         </div>

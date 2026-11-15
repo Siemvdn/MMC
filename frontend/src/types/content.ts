@@ -232,6 +232,12 @@ export type ContentSection =
 /** De gegevens die op élke pagina terugkomen, uit site.json. */
 export interface SiteContent {
   businessName: string;
+  /**
+   * Het logo naast de bedrijfsnaam, als pad in de uploadmap; `null` of
+   * afwezig betekent het standaardbeeldmerk. Optioneel omdat site.json van
+   * vóór dit veld het nog niet heeft.
+   */
+  logo?: string | null;
   contact: {
     phone: string;
     email: string;

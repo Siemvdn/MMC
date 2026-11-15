@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { HEADER_ACTION, ROUTES, pathForSlug, type PageSlug } from '../constants/routes';
-import { BrandMark } from '../components/ui/BrandMark';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Placeholder } from '../components/ui/Placeholder';
 import styles from './Header.module.css';
 
 export interface HeaderProps {
   businessName: string;
+  /** Het geüploade logo uit site.json; zonder logo het standaardbeeldmerk. */
+  logo?: string | null;
   /** De pagina waar de bezoeker nu is, voor `aria-current`. Ontbreekt op de 404-pagina. */
   currentSlug?: PageSlug;
 }
@@ -18,7 +20,7 @@ export interface HeaderProps {
  * drie paginalinks en een knop op de breedte van een telefoon zich stuk
  * (CLAUDE.md §12, mobile-first).
  */
-export function Header({ businessName, currentSlug }: HeaderProps) {
+export function Header({ businessName, logo = null, currentSlug }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuId = useId();
   const headerRef = useRef<HTMLElement>(null);
@@ -55,7 +57,7 @@ export function Header({ businessName, currentSlug }: HeaderProps) {
     <header className={styles.header} ref={headerRef}>
       <div className={styles.inner}>
         <a href="/" className={styles.brand}>
-          <BrandMark />
+          <BrandLogo logo={logo} eager />
           {businessName === '' ? <Placeholder label="bedrijfsnaam" /> : businessName}
         </a>
 

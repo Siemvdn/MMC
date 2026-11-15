@@ -234,7 +234,7 @@ Er is bewust gekozen voor JSON-bestanden in plaats van een database (afweging in
 
   | Gegeven | Plek | Wie wijzigt | Werkt na |
   |---|---|---|---|
-  | Bedrijfsnaam, telefoon, e-mail, werkgebied, `sameAs` | `backend/storage/content/site.json` | klant (beheer → Bedrijfsgegevens) | footer direct; schema na build |
+  | Bedrijfsnaam, logo, telefoon, e-mail, werkgebied, `sameAs` | `backend/storage/content/site.json` | klant (beheer → Bedrijfsgegevens) | kop en footer direct; schema na build |
   | Domein, locale, deelafbeelding, schema-type | `frontend/src/constants/site.ts` | ontwikkelaar | build |
   | `<title>` en meta description per pagina | `meta` in de content-JSON van die pagina | ontwikkelaar | build |
   | Domein in robots, sitemap, llms | `frontend/public/` (statisch) | ontwikkelaar | deploy |

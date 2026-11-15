@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 
 import { Button } from '../../components/ui/Button';
-import { Field } from '../../components/ui/Field';
 import { StatusMessage } from '../../components/ui/StatusMessage';
 import { useFetch } from '../../hooks/useFetch';
 import { useToast } from '../../hooks/useToast';
@@ -13,12 +12,12 @@ import {
   type AdminContent,
   type AdminPageContent,
   type AdminSection,
-  type AdminSiteContent,
 } from '../../types/adminContent';
 import { Handleiding } from './Handleiding';
 import { PreviewPane } from './PreviewPane';
 import { companionOf, previewFor } from './previewContent';
 import { SectionEditor } from './SectionEditor';
+import { SiteFields } from './SiteFields';
 import {
   ADDABLE_SECTION_TYPES,
   SECTION_LABELS,
@@ -323,7 +322,7 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
               onChange={setDraft}
             />
           ) : (
-            <SiteFields content={draft} onChange={setDraft} />
+            <SiteFields content={draft} csrfToken={csrfToken} onChange={setDraft} />
           )}
 
           <div className={styles.actions}>
@@ -467,68 +466,5 @@ function PageFields({
         </Button>
       </div>
     </>
-  );
-}
-
-interface SiteFieldsProps {
-  content: AdminSiteContent;
-  onChange: (content: AdminContent) => void;
-}
-
-/**
- * De gegevens die op élke pagina terugkomen.
- *
- * Deze moeten letterlijk gelijk zijn aan het Google Business Profile (§12);
- * dat staat er als waarschuwing bij, want een afwijking hier is niet zichtbaar
- * maar wel schadelijk voor de vindbaarheid.
- */
-function SiteFields({ content, onChange }: SiteFieldsProps) {
-  const fieldId = useId();
-
-  function updateContact(field: 'phone' | 'email' | 'area', value: string): void {
-    onChange({ ...content, contact: { ...content.contact, [field]: value } });
-  }
-
-  return (
-    <section className={styles.section}>
-      <p className={`${styles.notice} ${styles.noticeTodo}`}>
-        Deze gegevens staan onderaan elke pagina. Houd ze precies gelijk aan wat er in uw
-        Google-bedrijfsprofiel staat — verschillen daartussen maken uw bedrijf slechter vindbaar.
-      </p>
-
-      <Field
-        id={`${fieldId}-naam`}
-        label="Bedrijfsnaam"
-        value={content.businessName}
-        onChange={(businessName) => {
-          onChange({ ...content, businessName });
-        }}
-      />
-      <Field
-        id={`${fieldId}-telefoon`}
-        label="Telefoonnummer"
-        value={content.contact.phone}
-        onChange={(value) => {
-          updateContact('phone', value);
-        }}
-      />
-      <Field
-        id={`${fieldId}-email`}
-        label="E-mailadres"
-        type="email"
-        value={content.contact.email}
-        onChange={(value) => {
-          updateContact('email', value);
-        }}
-      />
-      <Field
-        id={`${fieldId}-werkgebied`}
-        label="Werkgebied"
-        value={content.contact.area}
-        onChange={(value) => {
-          updateContact('area', value);
-        }}
-      />
-    </section>
   );
 }

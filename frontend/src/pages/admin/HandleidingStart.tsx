@@ -147,7 +147,7 @@ export function ManualStart() {
           rows={[
             [
               'Bedrijfsgegevens',
-              'Naam, telefoonnummer, e-mailadres en werkgebied onderaan elke pagina',
+              'Logo, naam, telefoonnummer, e-mailadres en werkgebied, bovenaan en onderaan elke pagina',
             ],
             ['Privacyverklaring', 'De pagina waar het linkje onderaan elke pagina naartoe gaat'],
             ['Algemene voorwaarden', 'De pagina waar het tweede linkje onderaan naartoe gaat'],

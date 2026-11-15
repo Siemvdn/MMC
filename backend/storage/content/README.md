@@ -252,10 +252,16 @@ pagina's gelijk moeten zijn:
 | Sleutel | Betekenis |
 |---|---|
 | `businessName` | De merknaam in de header en in het schema |
+| `logo` | Pad onder `/uploads/`, of `null` voor het standaardbeeldmerk. Staat naast de naam in de kop en de footer. Mag ontbreken (kwam er later bij) |
 | `contact.phone` | Telefoonnummer |
 | `contact.email` | E-mailadres |
 | `contact.area` | Werkgebied |
 | `sameAs` | Links naar Google Business Profile en social media |
+
+Het logo heeft geen alt-tekst: de bedrijfsnaam staat er altijd als tekst
+naast, dus het logo is decoratief (§14). In de donkere footer staat een
+geüpload logo op een licht vlak, omdat donkere letters op een doorzichtige
+achtergrond daar anders wegvallen.
 
 Waarom apart en niet in `contact.json`: deze gegevens staan in de footer op
 élke pagina en voeden het `LocalBusiness`-schema. §12 eist dat ze exact

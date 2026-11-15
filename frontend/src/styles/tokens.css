@@ -232,6 +232,8 @@
      dan projectfoto's, dus passen er meer naast elkaar. */
   --card-min-member: 220px;
   --card-min-project: 300px;
+  /* Een breed logo in de kop mag niet breder worden dan dit (BrandLogo). */
+  --brand-logo-max-width: 180px;
   /* De breedte van een portret naast de tekst, op een telefoon. */
   --card-photo-mobile: 112px;
   /* Onder deze breedte wikkelen de kolommen van de voettekst onder elkaar. */

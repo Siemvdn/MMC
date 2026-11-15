@@ -1,0 +1,20 @@
+/*
+ * Even hoog als het standaardbeeldmerk, zodat de kop niet verspringt als er
+ * een logo komt. Een breed logo mag breder worden, maar niet onbeperkt: dan
+ * zou het de navigatie van de regel drukken.
+ */
+.logo {
+  flex-shrink: 0;
+  width: auto;
+  height: 2em;
+  max-width: var(--brand-logo-max-width);
+  object-fit: contain;
+}
+
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-mark-key);
+}

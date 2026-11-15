@@ -7,13 +7,13 @@ namespace App\Validators;
 /**
  * Controleert site.json: de gegevens die op élke pagina terugkomen.
  *
- * Dit bestand heeft geen secties. Het draagt de bedrijfsnaam, de
- * NAP-gegevens en de sameAs-links, en voedt daarmee zowel de footer als het
+ * Dit bestand heeft geen secties. Het draagt de bedrijfsnaam, het logo, de
+ * NAP-gegevens en de sameAs-links, en voedt daarmee de kop, de footer en het
  * LocalBusiness-schema (CLAUDE.md §12).
  */
 final class SiteContentValidator
 {
-    private const ALLOWED_KEYS = ['businessName', 'contact', 'sameAs'];
+    private const ALLOWED_KEYS = ['businessName', 'logo', 'contact', 'sameAs'];
 
     private const CONTACT_FIELDS = ['phone', 'email', 'area'];
 
@@ -32,6 +32,10 @@ final class SiteContentValidator
 
     /** Meer dan dit aantal sameAs-links wijst op een vergissing. */
     private const MAX_SAME_AS = 10;
+
+    public function __construct(private readonly FieldValidator $fields = new FieldValidator())
+    {
+    }
 
     public function validate(mixed $content): ValidationResult
     {
@@ -53,10 +57,36 @@ final class SiteContentValidator
             $this->checkLength($businessName, 'businessName', $result);
         }
 
+        $this->checkLogo($content, $result);
         $this->checkContact($content['contact'] ?? null, $result);
         $this->checkSameAs($content['sameAs'] ?? null, $result);
 
         return $result;
+    }
+
+    /**
+     * Het logo naast de bedrijfsnaam in de kop en de footer: een pad in de
+     * uploadmap, of `null` voor het standaardbeeldmerk.
+     *
+     * Mag ook helemaal ontbreken. Het veld kwam er later bij, en site.json op
+     * de server moet zonder nieuwe upload geldig blijven (CLAUDE.md §18, §20).
+     * Er is geen alt-tekst: de bedrijfsnaam staat er altijd als tekst naast,
+     * dus het logo is decoratief (§14).
+     *
+     * @param array<array-key, mixed> $content
+     */
+    private function checkLogo(array $content, ValidationResult $result): void
+    {
+        if (!array_key_exists('logo', $content)) {
+            return;
+        }
+
+        $result->absorb($this->fields->check(
+            $content['logo'],
+            FieldValidator::TYPE_NULLABLE_STRING,
+            'logo',
+            'site',
+        ));
     }
 
     /** @param array<array-key, mixed> $content */

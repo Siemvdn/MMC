@@ -12,6 +12,12 @@ export function ManualExtra() {
           telefoonnummer, e-mailadres en werkgebied aan. Deze staan onderaan elke pagina van de
           website. Ook hier geldt: klik op <strong>Opslaan</strong>.
         </p>
+        <p>
+          Bovenaan staat ook het <strong>logo</strong>. Dat staat links naast de bedrijfsnaam,
+          bovenaan en onderaan elke pagina. Kies <strong>Foto kiezen</strong> om het te uploaden, of{' '}
+          <strong>Vervangen</strong> voor een nieuw logo. Een PNG met een doorzichtige achtergrond
+          ziet er het mooist uit. Met <strong>Verwijderen</strong> komt het standaardteken terug.
+        </p>
         <Warning>
           Houd deze gegevens <strong>precies gelijk</strong> aan wat in uw Google-bedrijfsprofiel
           staat, met dezelfde schrijfwijze. Als ze verschillen, vindt Google uw bedrijf slechter.
