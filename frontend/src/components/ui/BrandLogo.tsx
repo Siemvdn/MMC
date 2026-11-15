@@ -8,6 +8,12 @@ export interface BrandLogoProps {
   tone?: 'default' | 'inverted';
   /** Alleen in de kop: die staat boven de vouw, dus het logo laadt meteen (§12). */
   eager?: boolean;
+  /**
+   * De bedrijfsgegevens zijn nog onderweg. Dan is nog niet bekend óf er een
+   * logo is, dus wordt alleen de plek vastgehouden: geen standaardteken dat
+   * even later door het echte logo vervangen wordt.
+   */
+  pending?: boolean;
 }
 
 /**
@@ -22,7 +28,16 @@ export interface BrandLogoProps {
  * met donkere letters op een doorzichtige achtergrond zou daar anders
  * onzichtbaar worden — en welke kleuren erin zitten weten we niet.
  */
-export function BrandLogo({ logo, tone = 'default', eager = false }: BrandLogoProps) {
+export function BrandLogo({
+  logo,
+  tone = 'default',
+  eager = false,
+  pending = false,
+}: BrandLogoProps) {
+  if (pending) {
+    return <span className={styles.pending} aria-hidden="true" />;
+  }
+
   if (logo === undefined || logo === null || logo === '') {
     return <BrandMark tone={tone} />;
   }

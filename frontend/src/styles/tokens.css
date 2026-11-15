@@ -67,6 +67,8 @@
   --color-border-strong: var(--walnut-500);
   /* Het vlak waar een foto komt zolang die er nog niet is. */
   --color-photo-empty: var(--oak-200);
+  /* De grijze vlakken van de laadweergave (Skeleton.module.css). */
+  --color-skeleton: var(--oak-200);
 
   /* ── 2. Semantisch: tekst ───────────────────────────────────────────── */
   --color-text-primary: var(--walnut-900); /* 13,9:1 */
@@ -238,6 +240,15 @@
   --card-photo-mobile: 112px;
   /* Onder deze breedte wikkelen de kolommen van de voettekst onder elkaar. */
   --footer-column-min: 200px;
+
+  /*
+   * Hoe lang de laadweergave wacht voordat hij verschijnt. Komt de content
+   * binnen die tijd binnen, dan zie je hem nooit: geen flits van grijze
+   * vlakken bij elke pagina, alleen iets rustigs als het echt even duurt.
+   */
+  --loading-reveal-delay: 300ms;
+  /* Laadvlakken op een ondergrond met een onbekende kleur (zoals de voettekst). */
+  --skeleton-opacity: 0.2;
 
   /* Het kleinste aanraakvlak voor een link of knop (WCAG 2.5.8, §14). */
   --touch-target: 44px;

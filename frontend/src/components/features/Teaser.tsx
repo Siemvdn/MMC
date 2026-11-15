@@ -2,21 +2,17 @@ import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { Heading } from '../ui/Heading';
 import { ArrowRightIcon } from '../ui/Icons';
-import { ROUTES, pathForSlug, type PageSlug } from '../../constants/routes';
+import { ROUTES, pathForSlug } from '../../constants/routes';
+import { TEASER_SOURCE_PAGE } from '../../constants/teaser';
 import { usePageContent } from '../../hooks/usePageContent';
 import { membersIn, projectsIn } from '../../utils/collectionItems';
 import type { TeaserSection, TeaserSource } from '../../types/content';
+import { CardSkeletons } from './CardSkeletons';
 import { cardTitleTag } from './cardTitle';
 import { MemberCard } from './MemberCard';
 import { ProjectCard } from './ProjectCard';
 import { sectionClass, type SectionComponentProps } from './sectionShared';
 import styles from './Collections.module.css';
-
-/** De pagina waar de items van een vooruitblik staan. */
-const SOURCE_PAGE: Record<TeaserSource, PageSlug> = {
-  members: 'over-ons',
-  projects: 'projecten',
-};
 
 /**
  * Hoeveel items een vooruitblik toont: precies één rij op een breed scherm.
@@ -27,6 +23,7 @@ const SOURCE_COUNT: Record<TeaserSource, number> = {
   projects: 3,
 };
 
+/** Wat een schermlezer hoort terwijl de items laden. */
 const LOADING_TEXT: Record<TeaserSource, string> = {
   members: 'De leden worden geladen…',
   projects: 'De projecten worden geladen…',
@@ -41,7 +38,7 @@ const LOADING_TEXT: Record<TeaserSource, string> = {
  * verdwijnt de vooruitblik, net zoals de publieke API een lege lijst weglaat.
  */
 export function Teaser({ section, level, marker, banded }: SectionComponentProps<TeaserSection>) {
-  const slug = SOURCE_PAGE[section.source];
+  const slug = TEASER_SOURCE_PAGE[section.source];
   const { state, retry } = usePageContent(slug);
   const titleTag = cardTitleTag(level);
 
@@ -74,9 +71,12 @@ export function Teaser({ section, level, marker, banded }: SectionComponentProps
         </div>
 
         {(state.status === 'idle' || state.status === 'loading') && (
-          <p className={styles.status} role="status">
-            {LOADING_TEXT[section.source]}
-          </p>
+          <CardSkeletons
+            count={count}
+            shape={section.source === 'members' ? 'portrait' : 'landscape'}
+            gridClassName={section.source === 'members' ? styles.gridMembers : styles.gridProjects}
+            label={LOADING_TEXT[section.source]}
+          />
         )}
 
         {state.status === 'error' && (

@@ -1,0 +1,68 @@
+/*
+ * Dezelfde maten als de paginakop in Sections.module.css, zodat er bijna
+ * niets verspringt als de echte kop binnenkomt.
+ */
+.section {
+  padding-block: var(--section-padding-y);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: var(--space-12) var(--space-16);
+  align-items: center;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.kicker {
+  width: 8em;
+  font-size: var(--font-size-caption);
+}
+
+.heading {
+  width: 90%;
+  font-size: var(--font-size-hero);
+}
+
+.headingShort {
+  width: 55%;
+  font-size: var(--font-size-hero);
+}
+
+.line {
+  width: 80%;
+  margin-top: var(--space-2);
+  font-size: var(--font-size-body-lg);
+}
+
+.lineShort {
+  width: 60%;
+  font-size: var(--font-size-body-lg);
+}
+
+.photo {
+  display: block;
+  aspect-ratio: var(--ratio-landscape);
+  border-radius: var(--radius-lg);
+  background: var(--color-skeleton);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heading,
+  .headingShort {
+    font-size: var(--font-size-hero-mobile);
+  }
+
+  .section {
+    padding-block: var(--section-padding-y-compact);
+  }
+}

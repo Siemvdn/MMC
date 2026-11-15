@@ -1,6 +1,7 @@
 import type { RequestState } from '../../hooks/useFetch';
 import { Container } from '../ui/Container';
 import { StatusMessage } from '../ui/StatusMessage';
+import { PageSkeleton } from './PageSkeleton';
 import type { PageContent } from '../../types/content';
 
 export interface PageStatusProps {
@@ -20,14 +21,12 @@ export interface PageStatusProps {
 export function PageStatus({ state, onRetry }: PageStatusProps) {
   switch (state.status) {
     // `idle` duurt hier maar één render, maar hij bestaat en verdient dus een
-    // weergave — anders knippert er een lege pagina voorbij.
+    // weergave. Geen tekst als "Even geduld": die flitst bij elke pagina even
+    // voorbij en oogt onaf. De vorm van de pagina, pas na een korte
+    // vertraging, is rustiger.
     case 'idle':
     case 'loading':
-      return (
-        <Container>
-          <StatusMessage heading="Even geduld" text="De inhoud wordt geladen." />
-        </Container>
-      );
+      return <PageSkeleton />;
 
     case 'error':
       return (

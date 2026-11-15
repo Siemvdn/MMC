@@ -1,0 +1,40 @@
+/*
+ * De laadweergave: rustige vlakken op de plek waar straks tekst en foto's
+ * komen, in plaats van een melding. Zo verspringt er niets als de content
+ * binnenkomt, en ziet de bezoeker geen technische tekst.
+ */
+
+/*
+ * Pas zichtbaar na --loading-reveal-delay. Een animatie en geen timer in
+ * JavaScript: de browser regelt het, ook terwijl de pagina nog druk bezig
+ * is. De vertraging is geen beweging, dus geldt ook bij
+ * `prefers-reduced-motion` (global.css verkort alleen de duur).
+ */
+.reveal {
+  opacity: 0;
+  animation: reveal 1ms linear var(--loading-reveal-delay) forwards;
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Een balk ter grootte van een regel tekst. */
+.bar {
+  display: block;
+  height: 0.9em;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton);
+}
+
+/*
+ * Op een ondergrond waarvan de kleur per plek verschilt, zoals de donkere
+ * voettekst: de tekstkleur van die plek, flauw gemaakt.
+ */
+.barOnAnyBackground {
+  composes: bar;
+  background: currentColor;
+  opacity: var(--skeleton-opacity);
+}

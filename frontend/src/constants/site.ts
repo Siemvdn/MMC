@@ -27,6 +27,17 @@
  */
 export const SITE_ORIGIN = 'https://[TODO-domein]';
 
+/**
+ * De bedrijfsnaam zoals die bij het bouwen in site.json stond.
+ *
+ * Alleen om de kop en de footer meteen te vullen terwijl de content nog
+ * laadt. Zodra de API antwoordt, geldt de naam uit het beheer.
+ */
+export const BUILD_BUSINESS_NAME: string =
+  // `typeof` en geen directe verwijzing: Vitest vervangt de constante niet,
+  // en een onbekende naam zou daar de hele module laten vallen.
+  typeof __BUILD_BUSINESS_NAME__ === 'string' ? __BUILD_BUSINESS_NAME__ : '';
+
 /** De taal-regio voor Open Graph (anders dan `lang="nl"`, dat is alleen de taal). */
 export const SITE_LOCALE = 'nl_NL';
 

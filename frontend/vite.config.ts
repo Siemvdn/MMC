@@ -1,11 +1,13 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import siteContent from '../backend/storage/content/site.json';
 import { ADMIN_ENTRY, ADMIN_HTML_FILE } from './src/constants/admin';
 import { NOT_FOUND_ENTRY, NOT_FOUND_HTML_FILE } from './src/constants/notFound';
 import { PREVIEW_ENTRY, PREVIEW_HTML_FILE } from './src/constants/preview';
 import { ROUTES } from './src/constants/routes';
 import { cleanUrls, contentMeta } from './vite-plugins';
+import { contentPreload } from './vite-preload';
 import { seoTags } from './vite-seo';
 
 /**
@@ -16,7 +18,21 @@ import { seoTags } from './vite-seo';
 const BACKEND_DEV_ORIGIN = 'http://localhost:8123';
 
 export default defineConfig({
-  plugins: [react(), cleanUrls(), contentMeta(), seoTags()],
+  plugins: [react(), cleanUrls(), contentMeta(), seoTags(), contentPreload()],
+
+  /**
+   * De bedrijfsnaam uit site.json, vast in de code bij het bouwen.
+   *
+   * Zo staat de naam meteen in de kop en de footer, nog vóór de content van
+   * de API binnen is; anders zie je bij elke pagina even een lege plek of
+   * een plaatsvervanger. Bewust alleen de naam en niet het hele bestand: de
+   * `_todo`-aantekeningen erin horen niet in de JavaScript van bezoekers
+   * (CLAUDE.md §9). Wijzigt de klant de naam in het beheer, dan geldt die
+   * zodra de API antwoordt; na een nieuwe build ook hier.
+   */
+  define: {
+    __BUILD_BUSINESS_NAME__: JSON.stringify(siteContent.businessName),
+  },
 
   /**
    * Deze site is geen single-page app maar losse HTML-bestanden, één per pagina. Zonder

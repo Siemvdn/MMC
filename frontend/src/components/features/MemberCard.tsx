@@ -1,5 +1,6 @@
 import { CardImage } from '../ui/CardImage';
 import { ExternalLinkIcon, MailIcon, PhoneIcon } from '../ui/Icons';
+import { VisuallyHidden } from '../ui/VisuallyHidden';
 import { phoneHref } from '../../utils/phoneHref';
 import { safeWebsite } from '../../utils/safeWebsite';
 import type { Member } from '../../types/content';
@@ -63,7 +64,7 @@ function MemberDetails({ member }: { member: Member }) {
               <a className={memberStyles.contactLink} href={phoneHref(phone)}>
                 {/* Een schermlezer die alle links op een rij voorleest, hoort
                     anders acht losse nummers zonder naam (CLAUDE.md §14). */}
-                <span className={styles.visuallyHidden}>Bel {member.name}: </span>
+                <VisuallyHidden>Bel {member.name}: </VisuallyHidden>
                 {phone}
               </a>
             </li>
@@ -73,7 +74,7 @@ function MemberDetails({ member }: { member: Member }) {
             <li className={memberStyles.contactLine}>
               <MailIcon />
               <a className={memberStyles.contactLink} href={`mailto:${email}`}>
-                <span className={styles.visuallyHidden}>Mail {member.name}: </span>
+                <VisuallyHidden>Mail {member.name}: </VisuallyHidden>
                 {email}
               </a>
             </li>
@@ -89,10 +90,7 @@ function MemberDetails({ member }: { member: Member }) {
                 rel="noopener noreferrer"
               >
                 Bekijk website
-                <span className={styles.visuallyHidden}>
-                  {' '}
-                  van {member.name} (opent in een nieuw tabblad)
-                </span>
+                <VisuallyHidden> van {member.name} (opent in een nieuw tabblad)</VisuallyHidden>
               </a>
             </li>
           )}

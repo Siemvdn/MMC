@@ -28,6 +28,11 @@ export function ManualTasks() {
           weg.
         </Warning>
         <Tip>
+          Kijkt u na het opslaan op de website zelf en ziet u de wijziging nog niet? Wacht dan een
+          minuut en vernieuw de pagina. Browsers bewaren een pagina een minuut, zodat de website
+          sneller laadt.
+        </Tip>
+        <Tip>
           Na het opslaan staat uw wijziging meteen op de website. Kijkt u op een andere browser-tab
           mee, ververs die dan met de toets F5.
         </Tip>

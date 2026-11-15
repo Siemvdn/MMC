@@ -1,10 +1,13 @@
 import { MailIcon, PhoneIcon, PinIcon } from '../ui/Icons';
 import { Placeholder } from '../ui/Placeholder';
+import { VisuallyHidden } from '../ui/VisuallyHidden';
 import type { SiteContent } from '../../types/content';
+import skeleton from '../ui/Skeleton.module.css';
 import styles from './ContactDetails.module.css';
 
 export interface ContactDetailsProps {
-  contact: SiteContent['contact'];
+  /** Ontbreekt zolang de bedrijfsgegevens nog laden. */
+  contact?: SiteContent['contact'];
   /** Een label boven elk gegeven, zoals op de contactpagina. In de voettekst niet. */
   showLabels?: boolean;
 }
@@ -17,13 +20,18 @@ export interface ContactDetailsProps {
  * uitzien — en NAP-gegevens horen overal exact gelijk te zijn (CLAUDE.md §12).
  *
  * Telefoon en e-mail staan in een `tel:`- en `mailto:`-link: gewone tekst voor
- * een lezer én een herkenbaar gegeven voor een crawler. Zolang een gegeven
- * leeg is, staat er een opvallende plaatsvervanger.
+ * een lezer én een herkenbaar gegeven voor een crawler. Is een gegeven na het
+ * laden leeg, dan staat er een opvallende plaatsvervanger; zolang het nog
+ * laadt, alleen een rustige balk.
  *
  * De kleuren komen van de plek waar het staat: licht op de pagina, donker in
  * de voettekst.
  */
 export function ContactDetails({ contact, showLabels = false }: ContactDetailsProps) {
+  if (contact === undefined) {
+    return <PendingContactDetails showLabels={showLabels} />;
+  }
+
   return (
     <ul className={`${styles.list} ${showLabels ? styles.labelled : ''}`}>
       <li className={styles.line}>
@@ -62,5 +70,24 @@ export function ContactDetails({ contact, showLabels = false }: ContactDetailsPr
         </span>
       </li>
     </ul>
+  );
+}
+
+/** Dezelfde drie regels, met een balk op de plek van elk gegeven. */
+function PendingContactDetails({ showLabels }: { showLabels: boolean }) {
+  return (
+    <div className={skeleton.reveal}>
+      <VisuallyHidden>De contactgegevens worden geladen.</VisuallyHidden>
+      <ul className={`${styles.list} ${showLabels ? styles.labelled : ''}`} aria-hidden="true">
+        {[PinIcon, PhoneIcon, MailIcon].map((Icon, index) => (
+          <li key={index} className={styles.line}>
+            <Icon />
+            <span className={styles.pendingValue}>
+              <span className={skeleton.barOnAnyBackground} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

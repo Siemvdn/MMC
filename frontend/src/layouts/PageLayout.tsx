@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { PageSlug } from '../constants/routes';
+import { BUILD_BUSINESS_NAME } from '../constants/site';
 import type { SiteContent } from '../types/content';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -11,24 +12,19 @@ export interface PageLayoutProps {
   currentSlug?: PageSlug;
   /**
    * Ontbreekt zolang de content nog laadt of een fout gaf. De header en
-   * footer worden dan zonder gegevens getoond in plaats van helemaal niet:
-   * de navigatie moet ook werken als het laden mislukt.
+   * footer worden dan toch getoond, want de navigatie moet ook werken als het
+   * laden mislukt: met de bedrijfsnaam van het bouwen en verder lege plekken.
+   * Nooit met de plaatsvervangers voor "nog aan te leveren" — die zijn voor
+   * velden die na het laden écht leeg blijken, niet voor velden die nog
+   * onderweg zijn.
    */
   site?: SiteContent;
   children: ReactNode;
 }
 
-const EMPTY_SITE: SiteContent = {
-  businessName: '',
-  contact: { phone: '', email: '', area: '' },
-  sameAs: [],
-};
-
 const MAIN_ID = 'inhoud';
 
 export function PageLayout({ currentSlug, site, children }: PageLayoutProps) {
-  const resolvedSite = site ?? EMPTY_SITE;
-
   return (
     <div className={styles.page}>
       <a href={`#${MAIN_ID}`} className={styles.skipLink}>
@@ -36,8 +32,9 @@ export function PageLayout({ currentSlug, site, children }: PageLayoutProps) {
       </a>
 
       <Header
-        businessName={resolvedSite.businessName}
-        logo={resolvedSite.logo ?? null}
+        businessName={site?.businessName ?? BUILD_BUSINESS_NAME}
+        logo={site?.logo ?? null}
+        pending={site === undefined}
         currentSlug={currentSlug}
       />
 
@@ -49,7 +46,7 @@ export function PageLayout({ currentSlug, site, children }: PageLayoutProps) {
         {children}
       </main>
 
-      <Footer site={resolvedSite} />
+      <Footer site={site} fallbackName={BUILD_BUSINESS_NAME} />
     </div>
   );
 }

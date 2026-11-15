@@ -168,6 +168,8 @@ project-root/
     | { status: 'error'; error: string };
   ```
 - **Elke datafetch heeft drie zichtbare states**: laden, fout, resultaat. Nooit een lege pagina tonen zonder feedback.
+  - **Laden is geen tekst maar een laadweergave** (`PageSkeleton`, `CardSkeletons`): rustige vlakken in de vorm van de pagina, die pas na `--loading-reveal-delay` verschijnen. Bij een snelle verbinding zie je ze nooit; een melding als "Even geduld" flitste bij elke pagina voorbij. Een schermlezer hoort wel meteen dat er geladen wordt.
+  - **Laden is niet leeg.** Zolang `site` nog onderweg is, tonen kop en footer de bedrijfsnaam van het bouwen (`BUILD_BUSINESS_NAME`) en verder lege plekken. De `Placeholder` ("nog aan te leveren") is alleen voor velden die ná het laden echt leeg zijn.
 - **Formulieren**: client-side validatie voor UX, maar de server valideert áltijd opnieuw (client-side validatie is nooit de enige beveiliging).
 - **Geen inline styles** voor iets dat herbruikbaar moet zijn; gebruik het gekozen stylingsysteem. Kleuren, fonts, radius en schaduwen alleen via tokens uit `styles/tokens.css`.
 - **Afbeeldingen**: gebruik `srcset`/moderne formaten (WebP/AVIF) en `loading="lazy"` voor alles behalve above-the-fold content.
@@ -326,7 +328,8 @@ Er is bewust gekozen voor JSON-bestanden in plaats van een database (afweging in
 - Frontend build via Vite met code-splitting per route (`React.lazy` voor zware pagina's).
 - Bundle-grootte in de gaten houden; geen zware library importeren voor iets dat ook met een paar regels eigen code kan.
 - Afbeeldingen altijd comprimeren vóór upload/gebruik (het beheer verkleint foto's al in de browser).
-- PHP-responses waar zinvol cachen (de content-JSON wijzigt zelden) met korte cache-headers.
+- PHP-responses waar zinvol cachen (de content-JSON wijzigt zelden) met korte cache-headers. `GET /api/content/{page}` stuurt `Cache-Control: public, max-age=60`; foutantwoorden en alles onder `/api/admin` worden nooit gecachet.
+- Elke pagina kondigt in de HTML al aan welke content hij gaat ophalen (`<link rel="preload" as="fetch">`, uit `frontend/vite-preload.ts`), zodat dat verzoek tegelijk met het JavaScript begint in plaats van erna. Home kondigt ook de pagina's van zijn vooruitblikken aan.
 - Server-side caching (bv. een FastCGI-cache) activeren in het hostingpaneel, indien beschikbaar.
 
 ---

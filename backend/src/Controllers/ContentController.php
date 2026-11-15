@@ -27,6 +27,16 @@ final class ContentController
      */
     private const NOT_FOUND_MESSAGE = 'Deze pagina bestaat niet.';
 
+    /**
+     * Hoe lang een browser de content van een pagina mag bewaren.
+     *
+     * Elke pagina is een los HTML-bestand dat zijn content bij het laden
+     * ophaalt (CLAUDE.md §13). Met een minuut cache is teruggaan naar een
+     * pagina die je net zag meteen klaar, zonder wachttijd. Kort genoeg dat
+     * een wijziging uit het beheer binnen een minuut bij bezoekers staat.
+     */
+    private const CACHE_SECONDS = 60;
+
     public function __construct(
         private readonly ContentService $service,
         private readonly Logger $logger,
@@ -46,7 +56,8 @@ final class ContentController
         }
 
         try {
-            return JsonResponse::success($this->service->pageContent($page));
+            return JsonResponse::success($this->service->pageContent($page))
+                ->cacheFor(self::CACHE_SECONDS);
         } catch (ContentNotFound $exception) {
             // Wel loggen: een ontbrekend contentbestand is een fout in de
             // installatie, ook al krijgt de bezoeker gewoon een 404.

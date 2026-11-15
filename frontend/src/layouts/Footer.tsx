@@ -6,7 +6,10 @@ import type { SiteContent } from '../types/content';
 import styles from './Footer.module.css';
 
 export interface FooterProps {
-  site: SiteContent;
+  /** Ontbreekt zolang de bedrijfsgegevens nog laden (of als dat mislukte). */
+  site?: SiteContent;
+  /** De naam die getoond wordt zolang `site` er nog niet is. */
+  fallbackName: string;
 }
 
 /**
@@ -27,23 +30,27 @@ const PAGE_ROUTES = ROUTES.filter((route) => !LEGAL_SLUGS.includes(route.slug));
  * dan geen schema, omdat ze exact moeten matchen met het Google Business
  * Profile.
  */
-export function Footer({ site }: FooterProps) {
-  const { businessName, contact } = site;
-  const name = businessName === '' ? <Placeholder label="bedrijfsnaam" /> : businessName;
+export function Footer({ site, fallbackName }: FooterProps) {
+  const pending = site === undefined;
+  const businessName = site?.businessName ?? fallbackName;
+  // Een plaatsvervanger alleen als de gegevens er zijn en de naam echt leeg
+  // is; tijdens het laden blijft de plek gewoon leeg.
+  const name =
+    businessName === '' && !pending ? <Placeholder label="bedrijfsnaam" /> : businessName;
 
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.brandColumn}>
           <span className={styles.brand}>
-            <BrandLogo logo={site.logo} tone="inverted" />
+            <BrandLogo logo={site?.logo} tone="inverted" pending={pending} />
             {name}
           </span>
         </div>
 
         <div className={styles.column}>
           <h2 className={styles.heading}>Contact</h2>
-          <ContactDetails contact={contact} />
+          <ContactDetails contact={site?.contact} />
         </div>
 
         <nav className={styles.column} aria-label="Pagina's">

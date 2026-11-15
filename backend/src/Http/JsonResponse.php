@@ -22,11 +22,36 @@ use JsonException;
  */
 final class JsonResponse
 {
-    /** @param array<string, mixed> $body */
+    /**
+     * @param array<string, mixed> $body
+     * @param int|null $maxAgeSeconds Hoe lang een browser dit antwoord mag
+     *        bewaren; `null` voor geen cache-instructie.
+     */
     private function __construct(
         public readonly int $status,
         public readonly array $body,
+        private readonly ?int $maxAgeSeconds = null,
     ) {
+    }
+
+    /**
+     * Laat de browser dit antwoord een tijd bewaren.
+     *
+     * Alleen voor publieke content die voor iedereen gelijk is, nooit voor
+     * iets met een sessie of een foutmelding: dan zou een bezoeker andermans
+     * of een verouderd antwoord kunnen krijgen.
+     */
+    public function cacheFor(int $seconds): self
+    {
+        return new self($this->status, $this->body, $seconds);
+    }
+
+    /** De waarde van de Cache-Control-header, of `null` als er geen hoort. */
+    public function cacheControl(): ?string
+    {
+        return $this->maxAgeSeconds === null
+            ? null
+            : sprintf('public, max-age=%d', $this->maxAgeSeconds);
     }
 
     public static function success(mixed $data, int $status = 200): self
@@ -63,7 +88,7 @@ final class JsonResponse
         $error['details'] = $details;
         $body['error'] = $error;
 
-        return new self($this->status, $body);
+        return new self($this->status, $body, $this->maxAgeSeconds);
     }
 
     /**
@@ -82,6 +107,12 @@ final class JsonResponse
         if (!headers_sent()) {
             http_response_code($this->status);
             header('Content-Type: application/json; charset=utf-8');
+
+            $cacheControl = $this->cacheControl();
+
+            if ($cacheControl !== null) {
+                header('Cache-Control: ' . $cacheControl);
+            }
         }
 
         echo $payload;

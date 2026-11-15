@@ -47,3 +47,9 @@
 .link {
   color: inherit;
 }
+
+/* De breedte van een gegeven dat nog laadt: ongeveer een telefoonnummer. */
+.pendingValue {
+  width: 10em;
+  max-width: 100%;
+}

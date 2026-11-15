@@ -10,6 +10,12 @@ export interface HeaderProps {
   businessName: string;
   /** Het geüploade logo uit site.json; zonder logo het standaardbeeldmerk. */
   logo?: string | null;
+  /**
+   * De bedrijfsgegevens zijn nog onderweg. Een lege naam betekent dan "nog
+   * niet geladen" en niet "nog niet aangeleverd": er komt geen
+   * plaatsvervanger, alleen een lege plek.
+   */
+  pending?: boolean;
   /** De pagina waar de bezoeker nu is, voor `aria-current`. Ontbreekt op de 404-pagina. */
   currentSlug?: PageSlug;
 }
@@ -20,7 +26,7 @@ export interface HeaderProps {
  * drie paginalinks en een knop op de breedte van een telefoon zich stuk
  * (CLAUDE.md §12, mobile-first).
  */
-export function Header({ businessName, logo = null, currentSlug }: HeaderProps) {
+export function Header({ businessName, logo = null, pending = false, currentSlug }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuId = useId();
   const headerRef = useRef<HTMLElement>(null);
@@ -57,8 +63,8 @@ export function Header({ businessName, logo = null, currentSlug }: HeaderProps) 
     <header className={styles.header} ref={headerRef}>
       <div className={styles.inner}>
         <a href="/" className={styles.brand}>
-          <BrandLogo logo={logo} eager />
-          {businessName === '' ? <Placeholder label="bedrijfsnaam" /> : businessName}
+          <BrandLogo logo={logo} eager pending={pending} />
+          {businessName === '' && !pending ? <Placeholder label="bedrijfsnaam" /> : businessName}
         </a>
 
         <button

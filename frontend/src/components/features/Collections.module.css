@@ -227,18 +227,14 @@
   margin: 0;
 }
 
-/*
- * Tekst alleen voor schermlezers. Niet `display: none`: dat verbergt hem
- * ook voor de schermlezer, en dan heeft hij geen zin meer.
- */
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+/* ── Lege kaarten tijdens het laden (CardSkeletons) ───────────────────── */
+
+.skeletonTitle {
+  width: 70%;
+  font-size: var(--font-size-h3);
+}
+
+.skeletonMeta {
+  width: 45%;
+  font-size: var(--font-size-meta);
 }
