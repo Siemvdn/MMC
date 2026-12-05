@@ -249,11 +249,17 @@ function Prose({
 }) {
   const hasImage = section.image !== null && section.image !== '';
   const imageOnLeft = hasImage && section.imagePosition === 'left';
+  const actions = section.actions ?? [];
+  // Een tekstblok met een knop maar zonder foto wordt een kaart in het
+  // midden: anders staat er alleen een kop, een zin en een losse knop op een
+  // lege vlakte, zoals het blok over de leden op de homepage.
+  const isCard = !hasImage && actions.length > 0;
 
   const proseClassName = [
     styles.prose,
     hasImage ? '' : styles.proseWithoutImage,
     imageOnLeft ? styles.proseImageLeft : '',
+    isCard ? styles.proseCard : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -267,6 +273,7 @@ function Prose({
               {section.heading}
             </Heading>
             <TextBlock text={section.text} className={styles.text} />
+            <HeroActions actions={actions} />
           </div>
           <Figure src={section.image} alt={section.imageAlt} />
         </div>

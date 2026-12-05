@@ -43,6 +43,9 @@ final class SectionValidator
             'imageAlt' => FieldValidator::TYPE_STRING,
             // Aan welke kant van de tekst de foto komt te staan.
             'imagePosition' => FieldValidator::TYPE_CHOICE,
+            // Hoogstens twee knoppen onder de tekst, zoals "Bekijk alle
+            // leden". Mag ontbreken (zie OPTIONAL_FIELDS).
+            'actions' => FieldValidator::TYPE_ACTIONS,
         ],
         'quote' => [
             'background' => FieldValidator::TYPE_CHOICE,
@@ -95,6 +98,17 @@ final class SectionValidator
         ],
     ];
 
+    /**
+     * Velden die er later bij kwamen en daarom mogen ontbreken: content die al
+     * op de server staat, blijft zo geldig zonder nieuwe upload (CLAUDE.md
+     * §18, §20). Staan ze er wel, dan gelden de gewone regels.
+     *
+     * @var array<string, list<string>>
+     */
+    private const OPTIONAL_FIELDS = [
+        'prose' => ['actions'],
+    ];
+
     public function __construct(
         private readonly FieldValidator $fields = new FieldValidator(),
         private readonly EntryListValidator $entries = new EntryListValidator(),
@@ -131,7 +145,9 @@ final class SectionValidator
 
         foreach ($schema as $field => $expectedType) {
             if (!array_key_exists($field, $section)) {
-                $result->add(sprintf('%s: veld %s ontbreekt.', $where, $field));
+                if (!in_array($field, self::OPTIONAL_FIELDS[$type] ?? [], true)) {
+                    $result->add(sprintf('%s: veld %s ontbreekt.', $where, $field));
+                }
 
                 continue;
             }

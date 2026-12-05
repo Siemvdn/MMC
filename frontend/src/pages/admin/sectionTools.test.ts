@@ -42,6 +42,7 @@ describe('sectionTools', () => {
       image: null,
       imageAlt: '',
       imagePosition: 'right',
+      actions: [],
     });
     expect(blankSection('quote')).toEqual({
       type: 'quote',

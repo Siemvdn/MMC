@@ -88,6 +88,11 @@ export interface ProseSection {
   image: string | null;
   imageAlt: string;
   imagePosition: ImagePosition;
+  /**
+   * Hoogstens twee knoppen onder de tekst, zoals "Bekijk alle leden".
+   * Optioneel: tekstblokken van vóór dit veld hebben het niet.
+   */
+  actions?: HeroAction[];
 }
 
 /**

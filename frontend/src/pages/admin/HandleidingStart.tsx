@@ -97,10 +97,7 @@ export function ManualStart() {
             ['1. Kop van de pagina', TODO_BLOCK],
             ['2. Tekstblok', TODO_BLOCK],
             ['3. Lijst met items (stappen)', TODO_BLOCK],
-            [
-              '4. Vooruitblik',
-              'De eerste vier leden. Die past u aan op de pagina Over ons, niet hier.',
-            ],
+            ['4. Tekstblok', 'Het blok over de leden, met een knop naar de pagina Over ons'],
             [
               '5. Vooruitblik',
               'De eerste drie projecten. Die past u aan op de pagina Projecten, niet hier.',

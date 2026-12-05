@@ -110,7 +110,16 @@ meeste pagina's.
 Velden: `heading`, `text`, `image`, `imageAlt`, `imagePosition`.
 
 `imagePosition` is `left` of `right` en bepaalt aan welke kant van de tekst
-de foto komt te staan. Verplicht, ook zonder foto: zo hoeft de beheerder niet
+de foto komt te staan.
+
+Daarnaast mag een tekstblok `actions` hebben: hoogstens twee knoppen onder de
+tekst, in dezelfde vorm als bij `hero` (`label` en `target`). Het veld kwam er
+later bij en mag ontbreken; dat telt als geen knoppen. Een tekstblok met
+knop maar zonder foto wordt op de site een gecentreerde kaart, zodat het geen
+losse knop op een lege vlakte is. Op de homepage gebruikt
+het blok over de leden dit om naar de Over ons-pagina te wijzen, in plaats
+van een vooruitblik met vier leden: welke vier dat zouden zijn, is een keuze
+die het collectief niet wil maken. Verplicht, ook zonder foto: zo hoeft de beheerder niet
 opnieuw te kiezen zodra hij er later een toevoegt.
 
 ### `quote`
@@ -202,8 +211,8 @@ alleen `http`/`https`: een `javascript:`-adres in een link is een XSS-lek
 (CLAUDE.md §11). De frontend controleert dat nog een keer voordat hij de link
 toont, en opent hem in een nieuw tabblad met `rel="noopener noreferrer"`.
 
-De volgorde is de volgorde op de site. De eerste vier staan ook in de
-vooruitblik op de homepage.
+De volgorde is de volgorde op de site. Op de homepage staan bewust geen
+leden, alleen een tekstblok met een knop naar deze pagina (zie `prose`).
 
 ### `projects`
 De projecten van de leden, op de Projecten-pagina.
@@ -231,7 +240,8 @@ Een vooruitblik op de leden of de projecten, bijvoorbeeld op de homepage.
 
 Velden: `heading`, `source`, `linkLabel`.
 
-`source` is `members` (de eerste vier leden uit `over-ons.json`) of
+`source` is `members` (de eerste vier leden uit `over-ons.json`; op de
+homepage bewust niet gebruikt, zie `prose`) of
 `projects` (de eerste drie projecten uit `projecten.json`). De sectie bevat
 zelf geen items, alleen die verwijzing: zo staan de gegevens op één plek, en
 verschijnt een nieuw lid vanzelf ook op de homepage. De frontend haalt de

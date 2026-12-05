@@ -78,6 +78,7 @@ export function blankSection(type: SectionType): AdminSection {
         image: null,
         imageAlt: '',
         imagePosition: 'right',
+        actions: [],
       };
     case 'quote':
       return {

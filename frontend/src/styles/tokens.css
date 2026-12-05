@@ -242,6 +242,8 @@
   --footer-column-min: 200px;
 
   /*
+  /* Een tekstblok met knop zonder foto staat als kaart van hoogstens deze breedte. */
+  --card-max-width: 760px;
    * Hoe lang de laadweergave wacht voordat hij verschijnt. Komt de content
    * binnen die tijd binnen, dan zie je hem nooit: geen flits van grijze
    * vlakken bij elke pagina, alleen iets rustigs als het echt even duurt.

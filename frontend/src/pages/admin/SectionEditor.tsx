@@ -319,6 +319,16 @@ function Fields({ section, fieldId, csrfToken, limits, choices, onChange }: Fiel
               }}
             />
           )}
+
+          <ActionsEditor
+            actions={section.actions ?? []}
+            fieldId={fieldId}
+            targets={choices.target ?? []}
+            maxLength={limits.buttonLabel}
+            onChange={(actions) => {
+              onChange({ ...section, actions });
+            }}
+          />
         </>
       );
 

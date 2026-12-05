@@ -2,7 +2,7 @@
     "_todo": [
         "Alle teksten op deze pagina zijn plaatsvervangers. De echte inhoud komt van de klant en wordt vastgelegd in CLAUDE.md §2 voordat hij hier komt.",
         "[TODO: meta.title en meta.description — uniek per pagina (CLAUDE.md §12). Werkt pas na een nieuwe build en deploy; het beheer biedt dit veld bewust niet aan.]",
-        "De twee vooruitblikken tonen de eerste vier leden uit over-ons.json en de eerste drie projecten uit projecten.json. Ze hebben zelf geen inhoud, alleen een kop en een linktekst."
+        "Het blok over de leden toont bewust geen leden: welke vier er op de homepage zouden staan, is een keuze die niemand hoeft te maken. Het verwijst met een knop naar de Over ons-pagina, waar ze allemaal staan. De vooruitblik op de projecten toont de eerste drie uit projecten.json."
     ],
     "meta": {
         "title": "[TODO: paginatitel home]",
@@ -61,11 +61,19 @@
             ]
         },
         {
-            "type": "teaser",
-            "background": "light",
-            "heading": "[TODO: kop boven de leden]",
-            "source": "members",
-            "linkLabel": "[TODO: linktekst]"
+            "type": "prose",
+            "background": "tinted",
+            "heading": "Maak kennis met onze leden",
+            "text": "[TODO: één of twee zinnen over de leden van het collectief, zonder namen]",
+            "image": null,
+            "imageAlt": "",
+            "imagePosition": "right",
+            "actions": [
+                {
+                    "label": "Bekijk alle leden",
+                    "target": "over-ons"
+                }
+            ]
         },
         {
             "type": "teaser",
