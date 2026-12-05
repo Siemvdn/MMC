@@ -175,6 +175,12 @@
   /* ── Typografie: groottes, benoemd naar rol ─────────────────────────── */
   --font-size-hero: 64px;
   --font-size-hero-mobile: 40px;
+  /*
+   * De kop van een pagina wordt nooit breder dan zijn kolom: zo past een lang
+   * woord als "Meubelmakerscollectief" (22 letters, ongeveer 12,5 em in Young
+   * Serif) er in zijn geheel in. 7,5% van de kolombreedte per em.
+   */
+  --hero-heading-fit: 7.5cqi;
   --font-size-h1: 44px;
   --font-size-h2: 40px;
   --font-size-h2-mobile: 30px;
@@ -236,14 +242,14 @@
   --card-min-project: 300px;
   /* Een breed logo in de kop mag niet breder worden dan dit (BrandLogo). */
   --brand-logo-max-width: 180px;
+  /* Een tekstblok met knop zonder foto staat als kaart van hoogstens deze breedte. */
+  --card-max-width: 760px;
   /* De breedte van een portret naast de tekst, op een telefoon. */
   --card-photo-mobile: 112px;
   /* Onder deze breedte wikkelen de kolommen van de voettekst onder elkaar. */
   --footer-column-min: 200px;
 
   /*
-  /* Een tekstblok met knop zonder foto staat als kaart van hoogstens deze breedte. */
-  --card-max-width: 760px;
    * Hoe lang de laadweergave wacht voordat hij verschijnt. Komt de content
    * binnen die tijd binnen, dan zie je hem nooit: geen flits van grijze
    * vlakken bij elke pagina, alleen iets rustigs als het echt even duurt.

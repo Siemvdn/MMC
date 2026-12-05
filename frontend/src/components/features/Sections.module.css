@@ -20,7 +20,7 @@
 
 .hero {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: var(--space-12) var(--space-16);
   align-items: center;
 }
@@ -36,10 +36,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/*
+ * De tekstkolom meet zichzelf op, zodat de kop meeschaalt met de ruimte die
+ * hij heeft (zie .heroHeading).
+ */
 .heroBody {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  container-type: inline-size;
 }
 
 .kicker {
@@ -51,9 +56,17 @@
   text-transform: uppercase;
 }
 
+/*
+ * Nooit groter dan de kolom toelaat: een lang woord als
+ * "Meubelmakerscollectief" moet in zijn geheel passen in plaats van
+ * afgebroken te worden of buiten beeld te lopen. `--hero-heading-fit` is
+ * een deel van de kolombreedte (cqi); kent een browser die eenheid niet,
+ * dan valt de regel terug op de gewone grootte.
+ */
 .heroHeading {
   margin: 0;
   font-size: var(--font-size-hero);
+  font-size: min(var(--font-size-hero), var(--hero-heading-fit));
   line-height: var(--line-height-hero);
 }
 
@@ -260,7 +273,7 @@
   }
 
   .heroHeading {
-    font-size: var(--font-size-hero-mobile);
+    font-size: min(var(--font-size-hero-mobile), var(--hero-heading-fit));
   }
 
   .heading {
@@ -353,6 +366,7 @@
   flex-direction: column;
   gap: var(--space-2);
   max-width: var(--measure-lead);
+  container-type: inline-size;
 }
 
 .bannerLight .bannerKicker,
@@ -378,6 +392,7 @@
 .bannerHeading {
   margin: 0;
   font-size: var(--font-size-hero);
+  font-size: min(var(--font-size-hero), var(--hero-heading-fit));
   line-height: var(--line-height-hero);
 }
 
@@ -393,7 +408,7 @@
   }
 
   .bannerHeading {
-    font-size: var(--font-size-hero-mobile);
+    font-size: min(var(--font-size-hero-mobile), var(--hero-heading-fit));
   }
 }
 
@@ -405,21 +420,6 @@
   margin-top: var(--space-2);
 }
 
-/* ── Lijst als genummerde stappen ─────────────────────────────────────── */
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-8) var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Elke stap onder een dunne lijn, als een maatstreep op een werkbank. */
-.step {
-  display: flex;
-  flex-direction: column;
 /* Onder een tekstblok staan de knoppen los van de alinea's erboven. */
 .prose .heroActions {
   margin-top: var(--space-6);
@@ -454,6 +454,21 @@
   }
 }
 
+/* ── Lijst als genummerde stappen ─────────────────────────────────────── */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-8) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Elke stap onder een dunne lijn, als een maatstreep op een werkbank. */
+.step {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   padding-top: var(--space-5);
   border-top: 1px solid var(--color-border);
