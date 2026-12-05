@@ -40,6 +40,7 @@ const FORM_NOT_READY_ERROR =
 
 export function ContactForm() {
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
+  const [trap, setTrap] = useState('');
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle' });
 
@@ -68,8 +69,16 @@ export function ContactForm() {
     setSubmitState({ status: 'loading' });
 
     try {
-      await submitContact(values, tokenFetch.state.data.csrfToken);
+      await submitContact(
+        // Het lokveld alleen meesturen als het gevuld is: dan is het een bot.
+        trap === '' ? values : { ...values, website: trap },
+        tokenFetch.state.data.csrfToken,
+      );
       setSubmitState({ status: 'success' });
+      // Leeg na versturen, zodat niemand denkt dat het bericht nog niet weg is
+      // en het per ongeluk een tweede keer verstuurt.
+      setValues(EMPTY_VALUES);
+      setErrors({});
     } catch (cause) {
       setSubmitState({
         status: 'error',
@@ -90,6 +99,25 @@ export function ContactForm() {
       }}
       noValidate
     >
+      {/*
+        Lokveld voor spambots: buiten beeld, niet bereikbaar met Tab en
+        verborgen voor schermlezers. Een bot vult het in, een mens niet.
+      */}
+      <div className={styles.trap} aria-hidden="true">
+        <label htmlFor={`${fieldId}-website`}>Laat dit veld leeg</label>
+        <input
+          id={`${fieldId}-website`}
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={trap}
+          onChange={(event) => {
+            setTrap(event.target.value);
+          }}
+        />
+      </div>
+
       <div className={styles.row}>
         <Field
           id={`${fieldId}-naam`}

@@ -263,10 +263,11 @@ pagina's gelijk moeten zijn:
 |---|---|
 | `businessName` | De merknaam in de header en in het schema |
 | `logo` | Pad onder `/uploads/`, of `null` voor het standaardbeeldmerk. Staat naast de naam in de kop en de footer. Mag ontbreken (kwam er later bij) |
-| `contact.phone` | Telefoonnummer |
+| `contact.phone` | Telefoonnummer, eventueel met de naam van de contactpersoon (hoogstens 60 tekens). In de `tel:`-link en het schema komen alleen de cijfers |
 | `contact.email` | E-mailadres |
 | `contact.area` | Werkgebied |
 | `sameAs` | Links naar Google Business Profile en social media |
+| `contactFormEmail` | Waar berichten uit het contactformulier heen gaan. Leeg of afwezig = `MAIL_TO` uit `.env`. Gaat **nooit** mee in de publieke API, zodat spambots het niet kunnen oogsten |
 
 Het logo heeft geen alt-tekst: de bedrijfsnaam staat er altijd als tekst
 naast, dus het logo is decoratief (§14). In de donkere footer staat een

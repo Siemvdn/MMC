@@ -17,7 +17,8 @@ describe('buildLocalBusinessSchema', () => {
     expect(schema).toMatchObject({
       '@type': SCHEMA_BUSINESS_TYPE,
       name: 'Voorbeeldbedrijf',
-      telephone: '+31 6 12345678',
+      // Alleen cijfers: in het veld mag ook een contactpersoon staan.
+      telephone: '+31612345678',
       email: 'info@example.com',
       areaServed: 'Voorbeeldstad',
     });
@@ -44,5 +45,14 @@ describe('buildLocalBusinessSchema', () => {
     ['het werkgebied', { ...COMPLETE_SITE, contact: { ...COMPLETE_SITE.contact, area: '' } }],
   ])('maakt niets zolang %s ontbreekt', (_label, site) => {
     expect(buildLocalBusinessSchema(site)).toBeNull();
+  });
+
+  it('neemt alleen het nummer over als er ook een contactpersoon in het veld staat', () => {
+    const schema = buildLocalBusinessSchema({
+      ...COMPLETE_SITE,
+      contact: { ...COMPLETE_SITE.contact, phone: '06-12345678 (Jan de Vries)' },
+    });
+
+    expect(schema?.telephone).toBe('0612345678');
   });
 });

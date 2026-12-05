@@ -239,6 +239,7 @@ Er is bewust gekozen voor JSON-bestanden in plaats van een database (afweging in
   | Gegeven | Plek | Wie wijzigt | Werkt na |
   |---|---|---|---|
   | Bedrijfsnaam, logo, telefoon, e-mail, werkgebied, `sameAs` | `backend/storage/content/site.json` | klant (beheer → Bedrijfsgegevens) | kop en footer direct; schema na build |
+  | Ontvanger van het contactformulier (`contactFormEmail`) | `backend/storage/content/site.json`, nooit in de publieke API; terugval `MAIL_TO` in `.env` | klant (beheer → Bedrijfsgegevens) | direct |
   | Domein, locale, deelafbeelding, schema-type | `frontend/src/constants/site.ts` | ontwikkelaar | build |
   | `<title>` en meta description per pagina | `meta` in de content-JSON van die pagina | ontwikkelaar | build |
   | Domein in robots, sitemap, llms | `frontend/public/` (statisch) | ontwikkelaar | deploy |
@@ -352,6 +353,7 @@ Relevant omdat er persoonsgegevens verwerkt worden via het contactformulier.
 
 - Privacyverklaring op de site, in gewone taal. [TODO: tekst van de klant.]
 - Alleen gegevens opvragen die daadwerkelijk nodig zijn (dataminimalisatie) — geen extra velden "voor de zekerheid". Het formulier vraagt nu naam, e-mailadres en bericht.
+- Tegen spambots heeft het contactformulier een onzichtbaar lokveld (`website`): een mens laat het leeg, een bot vult het in. Is het gevuld, dan krijgt de afzender "verstuurd" te zien maar gaat er geen mail uit. Daarnaast de rate limiting uit §9.
 - Contactformulier verstuurt direct een e-mail (zie §10) en bewaart de gegevens verder niet — dat is privacyvriendelijker dan opslaan "voor het geval dat". Wordt er later toch een archief bijgehouden, dan gelden dezelfde regels als voor content: veilig, met beperkte toegang, alleen voor de admin.
 - Bezoekers van de publieke site krijgen geen cookie: de sessie start alleen voor `/api/admin`, en het contactformulier gebruikt een ondertekend token in plaats van een sessie.
 - Als Google Analytics of andere trackers gebruikt worden: cookiebanner met opt-in vóór het plaatsen van niet-noodzakelijke cookies.

@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { Field } from '../../components/ui/Field';
 import type { AdminContent, AdminSiteContent } from '../../types/adminContent';
+import { EMAIL_PATTERN } from '../../utils/validateContactForm';
 import { ImageField } from './ImageField';
 import styles from './EditorPage.module.css';
 
@@ -19,6 +20,15 @@ export interface SiteFieldsProps {
  * (§12); dat staat er als waarschuwing bij, want een afwijking hier is niet
  * zichtbaar maar wel schadelijk voor de vindbaarheid.
  */
+/** Gelijk aan SiteContentValidator in de backend. */
+const PHONE_MAX_LENGTH = 60;
+
+function formAddressError(address: string): string | undefined {
+  return address !== '' && !EMAIL_PATTERN.test(address)
+    ? 'Dit lijkt geen geldig e-mailadres.'
+    : undefined;
+}
+
 export function SiteFields({ content, csrfToken, onChange }: SiteFieldsProps) {
   const fieldId = useId();
 
@@ -61,7 +71,8 @@ export function SiteFields({ content, csrfToken, onChange }: SiteFieldsProps) {
       />
       <Field
         id={`${fieldId}-telefoon`}
-        label="Telefoonnummer"
+        label="Telefoonnummer (eventueel met de naam van de contactpersoon)"
+        maxLength={PHONE_MAX_LENGTH}
         value={content.contact.phone}
         onChange={(value) => {
           updateContact('phone', value);
@@ -84,6 +95,22 @@ export function SiteFields({ content, csrfToken, onChange }: SiteFieldsProps) {
           updateContact('area', value);
         }}
       />
+
+      <Field
+        id={`${fieldId}-formulier`}
+        label="E-mailadres voor het contactformulier (niet zichtbaar op de site)"
+        type="email"
+        value={content.contactFormEmail ?? ''}
+        onChange={(value) => {
+          onChange({ ...content, contactFormEmail: value.trim() });
+        }}
+        error={formAddressError(content.contactFormEmail ?? '')}
+      />
+      <p className={styles.fieldHint}>
+        Hier komen de berichten uit het contactformulier binnen. Dit adres staat nergens op de
+        website, zodat spambots het niet kunnen vinden. Leeg laten betekent: het adres dat de
+        ontwikkelaar heeft ingesteld.
+      </p>
     </section>
   );
 }

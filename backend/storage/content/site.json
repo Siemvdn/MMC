@@ -4,7 +4,8 @@
         "[TODO: sameAs — links naar het Google Business Profile en eventuele social media, zodra die bestaan.]",
         "[TODO: adres — is er een openbaar adres (bv. een werkplaats)? Het schema bevat nu bewust geen straatadres; zie frontend/src/utils/localBusinessSchema.ts.]",
         "Het LocalBusiness-schema wordt bij het bouwen uit dit bestand gemaakt. Wijzig je hier naam, telefoon, e-mail of werkgebied, dan staat het schema pas goed na een nieuwe build en deploy, terwijl de voettekst direct meebeweegt.",
-        "[TODO: logo — via het beheer (Bedrijfsgegevens) te uploaden. Het staat naast de bedrijfsnaam in de kop en de footer van elke pagina; zonder logo staat daar het standaardbeeldmerk. Bij voorkeur een PNG met een doorzichtige achtergrond.]"
+        "[TODO: logo — via het beheer (Bedrijfsgegevens) te uploaden. Het staat naast de bedrijfsnaam in de kop en de footer van elke pagina; zonder logo staat daar het standaardbeeldmerk. Bij voorkeur een PNG met een doorzichtige achtergrond.]",
+        "contactFormEmail: het adres waar berichten uit het contactformulier heen gaan, in te stellen via het beheer (Bedrijfsgegevens). Leeg betekent MAIL_TO uit .env. Wordt nooit op de site getoond."
     ],
     "businessName": "Meubelmakers Collectief Zeist",
     "logo": null,
@@ -13,5 +14,6 @@
         "email": "",
         "area": ""
     },
+    "contactFormEmail": "",
     "sameAs": []
 }

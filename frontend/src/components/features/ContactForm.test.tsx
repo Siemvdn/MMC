@@ -109,6 +109,19 @@ describe('ContactForm', () => {
     expect(headers?.['X-CSRF-Token']).toBe('test-token');
   });
 
+  it('maakt de velden leeg nadat het bericht verstuurd is', async () => {
+    await renderAndWaitForToken();
+
+    fillValidForm();
+    submit();
+
+    await screen.findByText(/bedankt voor uw aanvraag/i);
+
+    expect(screen.getByLabelText('Naam')).toHaveProperty('value', '');
+    expect(screen.getByLabelText('E-mailadres')).toHaveProperty('value', '');
+    expect(screen.getByLabelText('Bericht')).toHaveProperty('value', '');
+  });
+
   it('stuurt alleen naam, e-mailadres en bericht mee (dataminimalisatie, §15)', async () => {
     await renderAndWaitForToken();
 

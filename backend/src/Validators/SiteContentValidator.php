@@ -13,7 +13,7 @@ namespace App\Validators;
  */
 final class SiteContentValidator
 {
-    private const ALLOWED_KEYS = ['businessName', 'logo', 'contact', 'sameAs'];
+    private const ALLOWED_KEYS = ['businessName', 'logo', 'contact', 'sameAs', 'contactFormEmail'];
 
     private const CONTACT_FIELDS = ['phone', 'email', 'area'];
 
@@ -25,7 +25,8 @@ final class SiteContentValidator
      */
     private const MAX_LENGTHS = [
         'businessName' => 80,
-        'phone' => 30,
+        // Ruim genoeg voor een nummer met de naam van de contactpersoon erbij.
+        'phone' => 60,
         'email' => 120,
         'area' => 120,
     ];
@@ -58,10 +59,29 @@ final class SiteContentValidator
         }
 
         $this->checkLogo($content, $result);
+        $this->checkContactFormEmail($content['contactFormEmail'] ?? '', $result);
         $this->checkContact($content['contact'] ?? null, $result);
         $this->checkSameAs($content['sameAs'] ?? null, $result);
 
         return $result;
+    }
+
+    /**
+     * Waar berichten uit het contactformulier heen gaan. Mag leeg zijn of
+     * ontbreken: dan geldt MAIL_TO uit .env. Staat nooit op de site zelf
+     * (ContentService haalt het weg), zodat spambots het niet kunnen oogsten.
+     */
+    private function checkContactFormEmail(mixed $address, ValidationResult $result): void
+    {
+        if (!is_string($address)) {
+            $result->add('Het veld contactFormEmail moet tekst zijn.');
+
+            return;
+        }
+
+        if ($address !== '' && filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
+            $result->add('Het e-mailadres voor het contactformulier is niet geldig.');
+        }
     }
 
     /**

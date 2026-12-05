@@ -18,12 +18,21 @@ final class ContactService
 
     private const SUBJECT = 'Nieuwe aanvraag via het contactformulier';
 
+    /**
+     * Een onzichtbaar veld in het formulier. Een mens ziet het niet en laat
+     * het leeg; een spambot vult elk veld in dat hij vindt. Is het gevuld,
+     * dan krijgt de afzender gewoon "verstuurd" te zien, maar gaat er geen
+     * mail uit: zo leert de bot niet dat hij betrapt is.
+     */
+    public const HONEYPOT_FIELD = 'website';
+
     public function __construct(
         private readonly Config $config,
         private readonly ContactValidator $validator,
         private readonly RateLimiter $rateLimiter,
         private readonly Mailer $mailer,
         private readonly Logger $logger,
+        private readonly ?ContactRecipient $recipient = null,
     ) {
     }
 
@@ -41,6 +50,10 @@ final class ContactService
          */
         $this->rateLimiter->registerFailure(self::RATE_LIMIT_BUCKET, $clientIp);
 
+        if ($this->isFilledByBot($body)) {
+            return ContactResult::success();
+        }
+
         $validation = $this->validator->validate($body);
 
         if (!$validation->isValid()) {
@@ -49,12 +62,13 @@ final class ContactService
 
         $submission = ContactSubmission::fromValidatedBody($body);
 
-        $to = $this->config->get('MAIL_TO');
+        // Het adres uit het beheer gaat voor; MAIL_TO is de terugvaloptie.
+        $to = $this->recipient?->address() ?: $this->config->get('MAIL_TO');
         $from = $this->config->get('MAIL_FROM');
 
         if ($to === '' || $from === '') {
             $this->logger->error(
-                'Contactformulier kan geen mail versturen: MAIL_TO of MAIL_FROM ontbreekt in .env.',
+                'Contactformulier kan geen mail versturen: geen ontvanger (beheer of MAIL_TO) of geen MAIL_FROM.',
             );
 
             return ContactResult::mailFailed();
@@ -75,6 +89,14 @@ final class ContactService
         }
 
         return ContactResult::success();
+    }
+
+    /** @param array<array-key, mixed> $body */
+    private function isFilledByBot(array $body): bool
+    {
+        $trap = $body[self::HONEYPOT_FIELD] ?? '';
+
+        return is_string($trap) && trim($trap) !== '';
     }
 
     private static function bodyFor(ContactSubmission $submission): string

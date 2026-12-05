@@ -52,6 +52,31 @@ final class SiteLogoTest extends TestCase
         }
     }
 
+    public function testAcceptsAContactFormAddressOrNone(): void
+    {
+        foreach (['', 'collectief@example.com'] as $address) {
+            self::assertTrue($this->validator->validate(self::site(['contactFormEmail' => $address]))->isValid());
+        }
+    }
+
+    public function testRejectsAnInvalidContactFormAddress(): void
+    {
+        self::assertFalse($this->validator->validate(self::site(['contactFormEmail' => 'geen adres']))->isValid());
+    }
+
+    /** Ruimte voor een nummer met de naam van de contactpersoon erbij. */
+    public function testAcceptsAPhoneNumberWithAContactName(): void
+    {
+        $phone = '06-12345678 (vraag naar Jan de Vries, ma t/m vr)';
+        $site = self::site();
+        $site['contact']['phone'] = $phone;
+
+        self::assertTrue($this->validator->validate($site)->isValid());
+
+        $site['contact']['phone'] = str_repeat('1', 61);
+        self::assertFalse($this->validator->validate($site)->isValid());
+    }
+
     /**
      * @param array<string, mixed> $overrides
      *

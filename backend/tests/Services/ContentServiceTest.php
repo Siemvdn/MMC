@@ -88,6 +88,23 @@ final class ContentServiceTest extends TestCase
         self::assertArrayNotHasKey('_todo', $sections[0]['members'][0]);
     }
 
+    /** Het ontvangstadres van het formulier staat nooit in de publieke content. */
+    public function testNeverSendsTheContactFormAddressToVisitors(): void
+    {
+        $this->givenFileContains('site.json', [
+            'businessName' => 'Een naam',
+            'contactFormEmail' => 'geheim@example.com',
+            'contact' => ['phone' => '', 'email' => '', 'area' => ''],
+            'sameAs' => [],
+        ]);
+        $this->givenPage([self::teaser()]);
+
+        $site = $this->service->pageContent(ContentFile::Projects)['site'];
+
+        self::assertArrayNotHasKey('contactFormEmail', $site);
+        self::assertSame('Een naam', $site['businessName']);
+    }
+
     /** @param list<array<string, mixed>> $sections */
     private function givenPage(array $sections): void
     {

@@ -39,3 +39,12 @@
   border-color: var(--color-error-border);
   color: var(--color-error-text);
 }
+
+/* Het lokveld tegen spambots: wel in de HTML, nooit in beeld. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

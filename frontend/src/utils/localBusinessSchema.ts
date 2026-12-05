@@ -1,3 +1,4 @@
+import { phoneHref } from './phoneHref';
 import { SCHEMA_BUSINESS_TYPE, SITE_ORIGIN, SOCIAL_IMAGE_PATH } from '../constants/site';
 import type { SiteContent } from '../types/content';
 
@@ -27,7 +28,9 @@ export function buildLocalBusinessSchema(site: SiteContent): Record<string, unkn
     '@id': `${SITE_ORIGIN}/#business`,
     name: businessName,
     url: `${SITE_ORIGIN}/`,
-    telephone: contact.phone,
+    // Alleen het nummer: in het veld mag ook de naam van een contactpersoon
+    // staan, en die hoort niet in een telefoonnummer voor Google.
+    telephone: phoneHref(contact.phone).replace(/^tel:/, ''),
     email: contact.email,
     image: `${SITE_ORIGIN}${SOCIAL_IMAGE_PATH}`,
     areaServed: contact.area,

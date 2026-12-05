@@ -16,6 +16,11 @@ export interface ContactFormData {
   name: string;
   email: string;
   message: string;
+  /**
+   * Het onzichtbare lokveld tegen spambots: een mens laat het leeg. De server
+   * verstuurt niets als het gevuld is (ContactService::HONEYPOT_FIELD).
+   */
+  website?: string;
 }
 
 export function fetchContactToken(signal: AbortSignal): Promise<{ csrfToken: string }> {

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Services;
 
 use App\Config\Config;
+use App\Repositories\ContentRepository;
 use App\Repositories\RateLimitRepository;
+use App\Services\ContactRecipient;
 use App\Services\ContactService;
 use App\Services\ContactStatus;
 use App\Services\RateLimiter;
@@ -137,8 +139,45 @@ final class ContactServiceTest extends TestCase
         self::assertCount(0, $this->mailer->sent);
     }
 
-    private function buildService(string $mailTo = 'ontvanger@example.com'): ContactService
+    public function testSendsToTheAddressSetInTheAdmin(): void
     {
+        $service = $this->buildService(siteRecipient: 'collectief@example.com');
+
+        $service->send(self::VALID_BODY, self::IP);
+
+        self::assertSame('collectief@example.com', $this->mailer->sent[0]['to']);
+    }
+
+    public function testFallsBackToMailToWhenTheAdminAddressIsEmpty(): void
+    {
+        $service = $this->buildService(siteRecipient: '');
+
+        $service->send(self::VALID_BODY, self::IP);
+
+        self::assertSame('ontvanger@example.com', $this->mailer->sent[0]['to']);
+    }
+
+    /**
+     * Een bot vult het onzichtbare veld in. Hij krijgt "verstuurd" te zien,
+     * zodat hij niet leert dat hij betrapt is, maar er gaat geen mail uit.
+     */
+    public function testDropsASubmissionWithTheHiddenFieldFilledIn(): void
+    {
+        $service = $this->buildService();
+
+        $result = $service->send(
+            [...self::VALID_BODY, ContactService::HONEYPOT_FIELD => 'https://spam.example'],
+            self::IP,
+        );
+
+        self::assertTrue($result->isSuccess());
+        self::assertCount(0, $this->mailer->sent);
+    }
+
+    private function buildService(
+        string $mailTo = 'ontvanger@example.com',
+        ?string $siteRecipient = null,
+    ): ContactService {
         $this->directory = sys_get_temp_dir() . '/app-contact-' . bin2hex(random_bytes(6));
 
         if (!mkdir($this->directory, 0777, true) && !is_dir($this->directory)) {
@@ -150,12 +189,25 @@ final class ContactServiceTest extends TestCase
 
         $this->mailer = new FakeMailer();
 
+        $recipient = null;
+
+        if ($siteRecipient !== null) {
+            file_put_contents($this->directory . '/site.json', json_encode([
+                'businessName' => 'Test',
+                'contact' => ['phone' => '', 'email' => '', 'area' => ''],
+                'sameAs' => [],
+                ContactRecipient::FIELD => $siteRecipient,
+            ], JSON_THROW_ON_ERROR));
+            $recipient = new ContactRecipient(new ContentRepository($this->directory));
+        }
+
         return new ContactService(
             Config::fromEnvFile($envFile),
             new ContactValidator(),
             new RateLimiter(new RateLimitRepository($this->directory), 'test-geheim'),
             $this->mailer,
             new Logger($this->directory . '/test.log'),
+            $recipient,
         );
     }
 }

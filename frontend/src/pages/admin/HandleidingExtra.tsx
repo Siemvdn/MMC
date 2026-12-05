@@ -21,11 +21,12 @@ export function ManualExtra() {
         <Warning>
           Houd deze gegevens <strong>precies gelijk</strong> aan wat in uw Google-bedrijfsprofiel
           staat, met dezelfde schrijfwijze. Als ze verschillen, vindt Google uw bedrijf slechter.
-          Het e-mailadres hier is alleen wat bezoekers onderaan de pagina lezen. Het bepaalt{' '}
-          <strong>niet</strong> naar welk adres de berichten uit het contactformulier gaan. Wilt u
-          dat die ergens anders heen komen, vraag dat dan aan {SUPPORT_CONTACT}. Wijzigt u naam,
-          telefoonnummer, e-mailadres of werkgebied? Laat het {SUPPORT_CONTACT} dan weten, want
-          Google leest deze gegevens ook uit een apart stukje dat bijgewerkt moet worden.
+          Het e-mailadres hier is wat bezoekers onderaan de pagina lezen. Waar de berichten uit het
+          contactformulier heen gaan, stelt u apart in bij{' '}
+          <strong>E-mailadres voor het contactformulier</strong>; dat adres staat nergens op de
+          website. Wijzigt u naam, telefoonnummer, e-mailadres of werkgebied? Laat het{' '}
+          {SUPPORT_CONTACT} dan weten, want Google leest deze gegevens ook uit een apart stukje dat
+          bijgewerkt moet worden.
         </Warning>
 
         <h3>Privacyverklaring en Algemene voorwaarden</h3>

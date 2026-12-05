@@ -19,7 +19,11 @@ export interface AdminPageContent {
   _todo?: string[];
 }
 
-export type AdminSiteContent = SiteContent & { _todo?: string[] };
+/**
+ * Wat alleen het beheer ziet van site.json. `contactFormEmail` stuurt de
+ * publieke API nooit mee: op de site zou het spambots helpen.
+ */
+export type AdminSiteContent = SiteContent & { _todo?: string[]; contactFormEmail?: string };
 
 export type AdminContent = AdminPageContent | AdminSiteContent;
 

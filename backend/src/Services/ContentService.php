@@ -50,7 +50,13 @@ final class ContentService
         $content = $this->withoutNotes($this->repository->read($page));
 
         $content['sections'] = $this->withoutUnfilledSections($content['sections'] ?? null);
-        $content['site'] = $this->withoutNotes($this->repository->read(ContentFile::Site));
+        $site = $this->withoutNotes($this->repository->read(ContentFile::Site));
+
+        // Het ontvangstadres van het contactformulier is van de server, niet
+        // van de bezoeker: op de site zou het spambots juist helpen.
+        unset($site[ContactRecipient::FIELD]);
+
+        $content['site'] = $site;
 
         return $content;
     }

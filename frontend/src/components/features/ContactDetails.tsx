@@ -2,6 +2,7 @@ import { MailIcon, PhoneIcon, PinIcon } from '../ui/Icons';
 import { Placeholder } from '../ui/Placeholder';
 import { VisuallyHidden } from '../ui/VisuallyHidden';
 import type { SiteContent } from '../../types/content';
+import { phoneHref } from '../../utils/phoneHref';
 import skeleton from '../ui/Skeleton.module.css';
 import styles from './ContactDetails.module.css';
 
@@ -49,7 +50,7 @@ export function ContactDetails({ contact, showLabels = false }: ContactDetailsPr
           {contact.phone === '' ? (
             <Placeholder label="telefoonnummer" />
           ) : (
-            <a className={styles.link} href={`tel:${contact.phone.replace(/\s/g, '')}`}>
+            <a className={styles.link} href={phoneHref(contact.phone)}>
               {contact.phone}
             </a>
           )}

@@ -25,6 +25,7 @@ use App\Middleware\VerifyCsrfToken;
 use App\Repositories\ContentRepository;
 use App\Repositories\RateLimitRepository;
 use App\Services\AuthService;
+use App\Services\ContactRecipient;
 use App\Services\ContactService;
 use App\Services\ContentService;
 use App\Services\NativeMailer;
@@ -148,6 +149,7 @@ $contactService = new ContactService(
     $rateLimiter,
     new NativeMailer(),
     $logger,
+    new ContactRecipient($contentRepository),
 );
 $contactController = new ContactController($contactService, new SignedCsrfToken($config->get('APP_SECRET')));
 
