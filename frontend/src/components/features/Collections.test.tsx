@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageSections } from './PageSections';
+import { useShuffled } from '../../hooks/useShuffled';
 import type {
   Member,
   MembersSection,
@@ -10,6 +11,20 @@ import type {
   ProjectsSection,
   TeaserSection,
 } from '../../types/content';
+
+// Standaard de volgorde uit het beheer, zodat de tests voorspelbaar zijn. De
+// tests over het wisselen keren hem om met `reverseOrder()`.
+vi.mock('../../hooks/useShuffled', () => ({
+  useShuffled: vi.fn((items: readonly unknown[]) => [...items]),
+}));
+
+function reverseOrder(): void {
+  vi.mocked(useShuffled).mockImplementation((items) => [...items].reverse());
+}
+
+afterEach(() => {
+  vi.mocked(useShuffled).mockImplementation((items) => [...items]);
+});
 
 function member(overrides: Partial<Member> = {}): Member {
   return {
@@ -43,6 +58,20 @@ function projectsSection(projects: Project[]): ProjectsSection {
 }
 
 describe('de leden', () => {
+  it('toont de leden in de gewisselde volgorde', () => {
+    reverseOrder();
+    render(
+      <PageSections
+        sections={[membersSection([member({ name: 'Een' }), member({ name: 'Twee' })])]}
+      />,
+    );
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringContaining('Twee'),
+      expect.stringContaining('Een'),
+    ]);
+  });
+
   it('toont elk lid met zijn naam en specialisme', () => {
     render(<PageSections sections={[membersSection([member(), member({ name: 'Ander lid' })])]} />);
 
@@ -120,6 +149,17 @@ describe('de leden', () => {
 });
 
 describe('de projecten', () => {
+  it('licht het project uit dat na het wisselen bovenaan staat', () => {
+    reverseOrder();
+    const { container } = render(
+      <PageSections
+        sections={[projectsSection([project({ title: 'Eerste' }), project({ title: 'Laatste' })])]}
+      />,
+    );
+
+    expect(container.querySelector('article')?.textContent).toContain('Laatste');
+  });
+
   it('toont het eerste project groot als uitgelicht, en de rest als kaarten', () => {
     const { container } = render(
       <PageSections
@@ -227,6 +267,17 @@ describe('de vooruitblik', () => {
     expect(await screen.findByText('Drie')).not.toBeNull();
     expect(screen.queryByText('Vier')).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith('/api/content/projecten', expect.anything());
+  });
+
+  it('kiest de projecten op de homepage na het wisselen, niet altijd de eerste drie', async () => {
+    reverseOrder();
+    const projects = ['Een', 'Twee', 'Drie', 'Vier'].map((title) => project({ title }));
+    fetchMock.mockResolvedValue(pageWith([projectsSection(projects)]));
+
+    render(<PageSections sections={[teaser('projects')]} firstHeadingLevel={2} />);
+
+    expect(await screen.findByText('Vier')).not.toBeNull();
+    expect(screen.queryByText('Een')).toBeNull();
   });
 
   it('meldt dat hij laadt zolang de leden er nog niet zijn', () => {

@@ -24,9 +24,9 @@ export interface EntryListEditorProps<T> {
  * Een lijst leden of projecten bewerken: toevoegen, verwijderen en de
  * volgorde aanpassen.
  *
- * De volgorde doet ertoe. Bij de leden bepaalt hij wie er in de vooruitblik
- * op de homepage staan, bij de projecten welk project uitgelicht wordt. Daarom
- * heeft elk item hier pijlknoppen, net als de secties zelf.
+ * Op de site wisselt de volgorde bij elk bezoek (`useShuffled`). De
+ * pijlknoppen blijven toch, net als bij de secties zelf: de beheerder houdt
+ * zo zijn eigen overzicht, en de volgorde hier is ook die van het bestand.
  */
 export function EntryListEditor<T>({
   entries,

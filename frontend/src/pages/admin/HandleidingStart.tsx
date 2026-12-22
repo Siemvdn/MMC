@@ -100,7 +100,7 @@ export function ManualStart() {
             ['4. Tekstblok', 'Het blok over de leden, met een knop naar de pagina Over ons'],
             [
               '5. Vooruitblik',
-              'De eerste drie projecten. Die past u aan op de pagina Projecten, niet hier.',
+              'Drie projecten, bij elk bezoek andere. Die past u aan op de pagina Projecten, niet hier.',
             ],
             ['6. Blok met knop', TODO_BLOCK],
           ]}

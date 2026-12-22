@@ -2,6 +2,7 @@ import { CardImage } from '../ui/CardImage';
 import { Container } from '../ui/Container';
 import { Heading } from '../ui/Heading';
 import { TextBlock } from '../ui/TextBlock';
+import { useShuffled } from '../../hooks/useShuffled';
 import type { Project, ProjectsSection } from '../../types/content';
 import { cardTitleTag, type CardTitleTag } from './cardTitle';
 import { ProjectCard } from './ProjectCard';
@@ -12,9 +13,8 @@ import styles from './Collections.module.css';
  * De projecten: het eerste groot als uitgelicht project, de rest als kaarten
  * eronder.
  *
- * Welk project uitgelicht wordt, bepaalt de volgorde in het beheer. Dat is
- * bewust geen apart vinkje: met een vinkje kunnen er twee of geen uitgelicht
- * zijn, met de volgorde altijd precies één.
+ * De volgorde is bij elk bezoek anders, dus ook welk project uitgelicht
+ * wordt: zo heeft elk project evenveel kans om als eerste gezien te worden.
  */
 export function ProjectList({
   section,
@@ -23,7 +23,7 @@ export function ProjectList({
   banded,
 }: SectionComponentProps<ProjectsSection>) {
   const titleTag = cardTitleTag(level);
-  const [featured, ...others] = section.projects;
+  const [featured, ...others] = useShuffled(section.projects);
 
   return (
     <section className={sectionClass(banded)} data-section-index={marker}>

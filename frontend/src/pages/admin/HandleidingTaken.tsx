@@ -107,10 +107,12 @@ export function ManualTasks() {
         <p>
           In het blok <strong>Leden</strong> (pagina Over ons) en het blok{' '}
           <strong>Projecten</strong> werkt het net zo, met <strong>Lid toevoegen</strong> en{' '}
-          <strong>Project toevoegen</strong>. Ook elk lid en elk project heeft pijltjes, en die
-          volgorde doet ertoe: de leden staan in die volgorde op de site, de eerste drie projecten
-          staan ook op de homepage, en het bovenste project staat groot als uitgelicht project. Een
-          eigen website van een lid vult u volledig in, beginnend met <strong>https://</strong>.
+          <strong>Project toevoegen</strong>. Ook elk lid en elk project heeft pijltjes, maar die
+          volgorde is alleen voor uw eigen overzicht. Op de site staan de leden en de projecten bij
+          elk bezoek in een andere volgorde, zodat iedereen evenveel kans heeft om als eerste gezien
+          te worden. Dat geldt ook voor het grote uitgelichte project en voor de drie projecten op
+          de homepage. Een eigen website van een lid vult u volledig in, beginnend met{' '}
+          <strong>https://</strong>.
         </p>
         <p>
           Bij elk lid kunt u ook een <strong>korte omschrijving</strong>, een{' '}

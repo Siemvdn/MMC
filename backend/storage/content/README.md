@@ -211,8 +211,10 @@ alleen `http`/`https`: een `javascript:`-adres in een link is een XSS-lek
 (CLAUDE.md §11). De frontend controleert dat nog een keer voordat hij de link
 toont, en opent hem in een nieuw tabblad met `rel="noopener noreferrer"`.
 
-De volgorde is de volgorde op de site. Op de homepage staan bewust geen
-leden, alleen een tekstblok met een knop naar deze pagina (zie `prose`).
+De volgorde in het bestand is niet de volgorde op de site: daar staan de
+leden bij elk bezoek anders, zodat iedereen evenveel kans heeft om als eerste
+gezien te worden. Op de homepage staan bewust geen leden, alleen een
+tekstblok met een knop naar deze pagina (zie `prose`).
 
 ### `projects`
 De projecten van de leden, op de Projecten-pagina.
@@ -230,19 +232,21 @@ Elk project in `projects` (hoogstens 30):
 | `image` | string of `null` | Pad onder `/uploads/` |
 | `imageAlt` | string | Verplicht zodra `image` gevuld is (§14) |
 
-Het eerste project wordt groot getoond als uitgelicht project, met zijn
-beschrijving ernaast; de rest staat als kaarten eronder. Een ander project
-uitlichten is dus: het bovenaan zetten. De eerste drie staan ook in de
-vooruitblik op de homepage.
+De site toont de projecten bij elk bezoek in een andere volgorde. Het
+project dat dan bovenaan komt, staat groot als uitgelicht project met zijn
+beschrijving ernaast; de rest staat als kaarten eronder. De vooruitblik op de
+homepage toont er zo ook elke keer drie andere. De volgorde in het bestand
+bepaalt dus niet wie er uitgelicht wordt.
 
 ### `teaser`
 Een vooruitblik op de leden of de projecten, bijvoorbeeld op de homepage.
 
 Velden: `heading`, `source`, `linkLabel`.
 
-`source` is `members` (de eerste vier leden uit `over-ons.json`; op de
-homepage bewust niet gebruikt, zie `prose`) of
-`projects` (de eerste drie projecten uit `projecten.json`). De sectie bevat
+`source` is `members` (vier leden uit `over-ons.json`; op de homepage
+bewust niet gebruikt, zie `prose`) of `projects` (drie projecten uit
+`projecten.json`). Welke dat zijn, wisselt per bezoek, net als de volgorde
+op die pagina's zelf. De sectie bevat
 zelf geen items, alleen die verwijzing: zo staan de gegevens op één plek, en
 verschijnt een nieuw lid vanzelf ook op de homepage. De frontend haalt de
 items op via `GET /api/content/{page}`; is de lijst daar leeg, dan toont hij

@@ -5,6 +5,7 @@ import { ArrowRightIcon } from '../ui/Icons';
 import { ROUTES, pathForSlug } from '../../constants/routes';
 import { TEASER_SOURCE_PAGE } from '../../constants/teaser';
 import { usePageContent } from '../../hooks/usePageContent';
+import { useShuffled } from '../../hooks/useShuffled';
 import { membersIn, projectsIn } from '../../utils/collectionItems';
 import type { TeaserSection, TeaserSource } from '../../types/content';
 import { CardSkeletons } from './CardSkeletons';
@@ -36,6 +37,9 @@ const LOADING_TEXT: Record<TeaserSource, string> = {
  * De items komen live van die pagina en niet uit een kopie: een nieuw lid
  * staat zo vanzelf ook op de homepage. Is de lijst daar (nog) leeg, dan
  * verdwijnt de vooruitblik, net zoals de publieke API een lege lijst weglaat.
+ *
+ * Welke items er staan, wisselt per bezoek, net als de volgorde op de pagina
+ * zelf: anders zouden altijd dezelfde drie projecten op de homepage staan.
  */
 export function Teaser({ section, level, marker, banded }: SectionComponentProps<TeaserSection>) {
   const slug = TEASER_SOURCE_PAGE[section.source];
@@ -44,8 +48,10 @@ export function Teaser({ section, level, marker, banded }: SectionComponentProps
 
   const sections = state.status === 'success' ? state.data.sections : [];
   const count = SOURCE_COUNT[section.source];
-  const members = section.source === 'members' ? membersIn(sections).slice(0, count) : [];
-  const projects = section.source === 'projects' ? projectsIn(sections).slice(0, count) : [];
+  const shuffledMembers = useShuffled(membersIn(sections));
+  const shuffledProjects = useShuffled(projectsIn(sections));
+  const members = section.source === 'members' ? shuffledMembers.slice(0, count) : [];
+  const projects = section.source === 'projects' ? shuffledProjects.slice(0, count) : [];
 
   if (state.status === 'success' && members.length === 0 && projects.length === 0) {
     return null;
