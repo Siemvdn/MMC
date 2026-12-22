@@ -8,16 +8,31 @@
  *
  *   npm run deploy:prepare                  een update
  *   npm run deploy:prepare -- --eerste-keer  de allereerste upload
+ *   npm run deploy:prepare -- --tijdelijk    een upload naar een tijdelijk adres
  *
- * Bij een update zit `storage/` er bewust niet in: de content op de server
- * wordt door de klant via het beheer gewijzigd, en die mag een upload nooit
- * overschrijven. Alleen de eerste keer gaan de contentbestanden mee.
+ * Bij een update zit van `storage/` alleen de `.htaccess` erin, die de map
+ * afschermt: de content op de server wordt door de klant via het beheer
+ * gewijzigd, en die mag een upload nooit overschrijven. Alleen de eerste keer
+ * gaan de contentbestanden mee.
+ *
+ * Een tijdelijke upload houdt zoekmachines buiten: een robots.txt die alles
+ * weert, en een `noindex` op elke pagina. Anders komt het tijdelijke adres in
+ * Google te staan en concurreert het later met het echte domein. De volgende
+ * gewone upload overschrijft beide bestanden weer.
  *
  * Wat er nooit in komt: `.env` (die maak je op de server zelf aan), tests,
  * `tools/`, lokale sessies, logs, inlogpogingen en lokaal geüploade foto's.
  */
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +43,7 @@ const DIST = join(FRONTEND, 'dist');
 const DEPLOY = join(ROOT, 'deploy');
 
 const FIRST_DEPLOY = process.argv.includes('--eerste-keer');
+const TEMPORARY = process.argv.includes('--tijdelijk');
 
 /**
  * De naam van `backend/public/` op de server. Elke route is `/api/...`, en dat
@@ -40,6 +56,24 @@ const RUNTIME_FOLDERS = ['logs', 'sessions', 'rate-limit'];
 
 /** Wat er van de uploadmap mee mag: alleen de beveiliging, nooit lokale testfoto's. */
 const UPLOADS_KEEP = '.htaccess';
+
+/** robots.txt voor een tijdelijk adres: geen enkele crawler, ook geen AI-crawler. */
+const TEMPORARY_ROBOTS = `# Tijdelijk adres: deze site hoort (nog) in geen enkele index.
+User-agent: *
+Disallow: /
+`;
+
+/**
+ * Aanvulling op de .htaccess voor een tijdelijk adres. Een crawler die
+ * robots.txt negeert of via een link binnenkomt, ziet zo alsnog dat de pagina
+ * niet in de index mag.
+ */
+const TEMPORARY_HTACCESS = `
+# ── Tijdelijk adres (npm run deploy:prepare -- --tijdelijk) ──────────────
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+`;
 
 if (!existsSync(join(DIST, 'index.html'))) {
   console.error('frontend/dist ontbreekt. Gebruik npm run deploy:prepare, dat bouwt eerst.');
@@ -67,8 +101,19 @@ cpSync(backendPublic, join(DEPLOY, API_FOLDER), {
 // De PHP-code, naast api/ en niet erin: index.php zoekt hem één map hoger.
 cpSync(join(BACKEND, 'src'), join(DEPLOY, 'src'), { recursive: true });
 
+// Altijd de afscherming van storage/, ook bij een update: wie de content met
+// de hand naar een nieuwe server kopieert, vergeet hem anders makkelijk, en
+// dan zijn de contentbestanden via de browser op te vragen.
+mkdirSync(join(DEPLOY, 'storage'));
+cpSync(join(BACKEND, 'storage', '.htaccess'), join(DEPLOY, 'storage', '.htaccess'));
+
 if (FIRST_DEPLOY) {
   copyStorageForFirstDeploy();
+}
+
+if (TEMPORARY) {
+  writeFileSync(join(DEPLOY, 'robots.txt'), TEMPORARY_ROBOTS);
+  appendFileSync(join(DEPLOY, '.htaccess'), TEMPORARY_HTACCESS);
 }
 
 printNextSteps();
@@ -78,7 +123,6 @@ function copyStorageForFirstDeploy() {
   const target = join(DEPLOY, 'storage');
 
   mkdirSync(join(target, 'content'), { recursive: true });
-  cpSync(join(storage, '.htaccess'), join(target, '.htaccess'));
 
   for (const file of readdirSync(join(storage, 'content'))) {
     if (file.endsWith('.json')) {
@@ -92,20 +136,23 @@ function copyStorageForFirstDeploy() {
 }
 
 function printNextSteps() {
-  const kind = FIRST_DEPLOY ? 'eerste upload, mét storage/' : 'update, zonder storage/';
+  const kind = [
+    FIRST_DEPLOY ? 'eerste upload, mét content' : 'update, zonder content',
+    ...(TEMPORARY ? ['tijdelijk adres, buiten Google'] : []),
+  ].join(', ');
 
   console.log(`
 deploy/ staat klaar (${kind}).
 
 In FileZilla:
   1. Links:  open ${DEPLOY}
-  2. Rechts: open de webroot van het domein (bij Strato: /MMC)
+  2. Rechts: open de map waar het domein (of het tijdelijke adres) naar wijst
   3. Selecteer links alles (Ctrl+A) en sleep het naar rechts.
   4. Kies bij "Doelbestand bestaat al": Overschrijven, en vink
      "Altijd deze actie gebruiken" aan.
 ${
   FIRST_DEPLOY
     ? '\nMaak daarna op de server de .env aan in de webroot (zie backend/.env.example).\n'
-    : '\nstorage/ zit er niet in: de content die de klant in het beheer heeft gezet, blijft staan.\n'
+    : '\nDe content zit er niet in: wat de klant in het beheer heeft gezet, blijft staan.\n'
 }`);
 }

@@ -12,7 +12,7 @@ Dit bestand wordt bij elke prompt gelezen. Het legt vast hoe code in dit project
 - **Wie de klant is**: [TODO: korte omschrijving van het collectief — alleen bevestigde feiten, zie §2].
 - **Doelgroep**: [TODO: doelgroep]. Werkaanname tot die bevestigd is: potentiële klanten die lokaal zoeken — conversie en vindbaarheid (SEO) zijn dan net zo belangrijk als de techniek.
 - **Opdrachtgever**: echte, betalende klant. Dit is geen leerproject — kwaliteit, veiligheid en betrouwbaarheid gaan boven snelheid.
-- **Hosting**: shared hosting met PHP 8.3+ en Apache, SFTP-deploy (geen Git/CI-integratie op de server). [TODO: hostingpartij en pakket bevestigen.] [TODO: domein.]
+- **Hosting**: shared hosting met PHP 8.3+ en Apache, SFTP-deploy (geen Git/CI-integratie op de server). Strato: eerst op een tijdelijk adres van het MMC-account, daarna op het hoofddomein `meubelmakerscollectief.nl` (zonder `www`; `www`, `meubelmakerscollectief.com` en `meubelmakerscollectief-utrecht.nl` sturen door). De domeinen staan tot de livegang bij Yourhosting, met de oude site en mogelijk e-mail. [TODO: hostingpakket bevestigen.]
 
 ---
 
@@ -382,7 +382,7 @@ Relevant omdat er persoonsgegevens verwerkt worden via het contactformulier.
 ## 18. Deployment naar de shared hosting
 
 - SFTP-toegang: [TODO: host, poort en gebruikersnaam van het hostingpakket]. Protocol SFTP, niet FTP. De inloggegevens staan nooit in de repo, in `.env.example` of in dit bestand.
-- **Snelste weg**: `cd frontend && npm run deploy:prepare`. Dat bouwt de frontend en zet in `deploy/` (projectroot, staat in `.gitignore`) alles klaar in precies de vorm van de webroot hieronder: de inhoud van `dist/`, `backend/public/` als `api/`, en `src/`. Sleep in FileZilla de **inhoud** van `deploy/` naar de webroot en kies *Overschrijven*. `storage/` zit er bij een update bewust niet in (zie "Content niet blind overschrijven"); alleen `npm run deploy:prepare -- --eerste-keer` neemt de contentbestanden en lege runtime-mappen mee. `.env`, tests, `tools/`, lokale sessies, logs en lokale uploads gaan nooit mee. Wat het script doet, staat in `frontend/scripts/prepare-deploy.mjs`; de punten hieronder blijven gelden als je met de hand uploadt.
+- **Snelste weg**: `cd frontend && npm run deploy:prepare`. Dat bouwt de frontend en zet in `deploy/` (projectroot, staat in `.gitignore`) alles klaar in precies de vorm van de webroot hieronder: de inhoud van `dist/`, `backend/public/` als `api/`, en `src/`. Sleep in FileZilla de **inhoud** van `deploy/` naar de webroot en kies *Overschrijven*. Van `storage/` zit er bij een update alleen de afschermende `.htaccess` in (zie "Content niet blind overschrijven"); alleen `npm run deploy:prepare -- --eerste-keer` neemt de contentbestanden en lege runtime-mappen mee. Voor een tijdelijk adres gebruik je `-- --tijdelijk`: dan weren `robots.txt` en een `X-Robots-Tag: noindex` zoekmachines, en de volgende gewone upload zet dat weer terug. `.env`, tests, `tools/`, lokale sessies, logs en lokale uploads gaan nooit mee. Wat het script doet, staat in `frontend/scripts/prepare-deploy.mjs`; de punten hieronder blijven gelden als je met de hand uploadt.
 - Frontend: `npm run build` → upload de **inhoud** van `dist/` naar de webroot.
   `index.html` hoort in de root van het gepubliceerde pad.
 - Backend: `backend/public/` wordt op de server een map die letterlijk **`api`**

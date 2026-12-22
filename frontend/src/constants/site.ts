@@ -21,11 +21,14 @@
  */
 
 /**
- * Zonder slash aan het eind, zodat `${SITE_ORIGIN}${route.path}` klopt.
+ * Het hoofddomein, zonder `www` en zonder slash aan het eind, zodat
+ * `${SITE_ORIGIN}${route.path}` klopt.
  *
- * [TODO: domein] — vervang ook in robots.txt, sitemap.xml en llms.txt.
+ * De andere domeinen en `www` sturen door naar dit adres (`public/.htaccess`).
+ * Wijzig je het, doe dat dan ook in robots.txt, sitemap.xml, llms.txt en die
+ * doorverwijzing.
  */
-export const SITE_ORIGIN = 'https://[TODO-domein]';
+export const SITE_ORIGIN = 'https://meubelmakerscollectief.nl';
 
 /**
  * De bedrijfsnaam zoals die bij het bouwen in site.json stond.

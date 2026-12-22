@@ -10,6 +10,30 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # ── Eén hoofddomein (CLAUDE.md §12) ──────────────────────────────────
+    #
+    # www en de twee andere domeinen sturen door naar het hoofddomein, met
+    # hetzelfde pad erachter. Dezelfde site op vier adressen telt Google
+    # anders als dubbele content. Gelijk aan SITE_ORIGIN in
+    # src/constants/site.ts.
+    #
+    # Bewust een vaste lijst en geen "alles behalve het hoofddomein": zo
+    # blijft het tijdelijke adres van de hosting gewoon werken.
+    RewriteCond %{HTTP_HOST} ^www\.meubelmakerscollectief\.nl$ [NC,OR]
+    RewriteCond %{HTTP_HOST} ^(www\.)?meubelmakerscollectief\.com$ [NC,OR]
+    RewriteCond %{HTTP_HOST} ^(www\.)?meubelmakerscollectief-utrecht\.nl$ [NC]
+    RewriteRule ^ https://meubelmakerscollectief.nl%{REQUEST_URI} [R=301,L]
+
+    # ── Adressen van de oude site ────────────────────────────────────────
+    #
+    # De vorige site op dit domein had deze pagina's. Een oude link of
+    # bladwijzer komt zo op de nieuwe pagina uit in plaats van op een 404.
+    # contact.html hoeft hier niet bij: dat bestand bestaat ook in de nieuwe
+    # site, en de regel onderaan maakt er /contact van.
+    RewriteRule ^home\.html$ / [R=301,L]
+    RewriteRule ^overons\.html$ /over-ons [R=301,L]
+    RewriteRule ^berichten\.html$ / [R=301,L]
+
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

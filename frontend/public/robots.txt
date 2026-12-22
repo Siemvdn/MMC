@@ -1,7 +1,10 @@
 # [TODO: AI-crawlerbeleid] — bevestiging van de klant over het beleid
 # hieronder (CLAUDE.md §12, §21).
-# [TODO: domein] — de Sitemap-regel onderaan, gelijk aan SITE_ORIGIN in
+# De Sitemap-regel onderaan is gelijk aan SITE_ORIGIN in
 # src/constants/site.ts.
+#
+# Bij een tijdelijke upload (`npm run deploy:prepare -- --tijdelijk`) wordt
+# dit bestand vervangen door een versie die alles weert.
 
 # Eén groep voor alle overige crawlers. Bewust niet gesplitst in twee
 # "User-agent: *"-blokken: bij dubbele groepen volgen crawlers meestal
@@ -39,4 +42,4 @@ Allow: /
 Disallow: /admin
 Disallow: /preview
 
-Sitemap: https://[TODO-domein]/sitemap.xml
+Sitemap: https://meubelmakerscollectief.nl/sitemap.xml
