@@ -5,7 +5,7 @@
         "Het blok over de leden toont bewust geen leden: welke vier er op de homepage zouden staan, is een keuze die niemand hoeft te maken. Het verwijst met een knop naar de Over ons-pagina, waar ze allemaal staan. De vooruitblik op de projecten toont de eerste drie uit projecten.json."
     ],
     "meta": {
-        "title": "[TODO: paginatitel home]",
+        "title": "MMC",
         "description": "[TODO: meta description home]"
     },
     "sections": [

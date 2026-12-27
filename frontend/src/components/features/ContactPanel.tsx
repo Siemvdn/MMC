@@ -10,6 +10,12 @@ export interface ContactPanelProps {
    * die het formulier los bekijken; dan staat het formulier alleen.
    */
   site?: SiteContent;
+  /**
+   * Of de sectie erboven een zichtbare rand heeft (een brede foto of een
+   * getinte band). Dan krijgt het paneel ruimte erboven, anders plakt het
+   * tegen die rand.
+   */
+  spacedFromAbove?: boolean;
 }
 
 /**
@@ -18,9 +24,9 @@ export interface ContactPanelProps {
  * Wie liever belt of mailt, ziet zo meteen hoe dat kan, zonder eerst
  * naar de voettekst te hoeven zoeken.
  */
-export function ContactPanel({ site }: ContactPanelProps) {
+export function ContactPanel({ site, spacedFromAbove = false }: ContactPanelProps) {
   return (
-    <section className={styles.panel}>
+    <section className={`${styles.panel} ${spacedFromAbove ? styles.spacedFromAbove : ''}`}>
       <Container>
         <div className={styles.grid}>
           {site !== undefined && (

@@ -17,7 +17,7 @@ import type {
 } from '../../types/content';
 import { MemberList } from './MemberList';
 import { ProjectList } from './ProjectList';
-import { sectionClass } from './sectionShared';
+import { isPhotoBanner, sectionClass } from './sectionShared';
 import { Teaser } from './Teaser';
 import styles from './Sections.module.css';
 
@@ -136,7 +136,7 @@ function Hero({
    * is geen randgeval maar de normale toestand zolang de klant nog geen foto
    * heeft geüpload — en een lege zwarte balk zou er kapot uitzien.
    */
-  if (section.layout === 'banner' && hasImage) {
+  if (isPhotoBanner(section)) {
     return <HeroBanner section={section} level={level} marker={marker} />;
   }
 

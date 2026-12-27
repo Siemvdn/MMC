@@ -6,6 +6,14 @@
   padding-block: 0 var(--section-padding-y);
 }
 
+/*
+ * Behalve als die kop eindigt op een zichtbare rand (een brede foto of een
+ * getinte band): zonder ruimte plakken de gegevens en het formulier daartegen.
+ */
+.panel.spacedFromAbove {
+  padding-block-start: var(--section-padding-y-compact);
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);

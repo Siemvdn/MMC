@@ -2,6 +2,7 @@ import type { PageSlug } from '../../constants/routes';
 import type { ContentSection, SiteContent } from '../../types/content';
 import { ContactPanel } from './ContactPanel';
 import { PageSections } from './PageSections';
+import { endsWithEdge } from './sectionShared';
 
 export interface PublicPageBodyProps {
   slug: PageSlug;
@@ -45,7 +46,10 @@ export function PublicPageBody({ slug, sections, annotate = false, site }: Publi
           theorie ontbreken en dat moeten we hier afhandelen. */}
       {invitation !== undefined && <PageSections sections={[invitation]} annotate={annotate} />}
 
-      <ContactPanel site={site} />
+      <ContactPanel
+        site={site}
+        spacedFromAbove={invitation !== undefined && endsWithEdge(invitation)}
+      />
 
       {/* h2, want de h1 van deze pagina staat hierboven al. */}
       {remaining.length > 0 && (
