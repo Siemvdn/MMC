@@ -17,18 +17,20 @@
  *
  * Een tijdelijke upload houdt zoekmachines buiten: een robots.txt die alles
  * weert, en een `noindex` op elke pagina. Anders komt het tijdelijke adres in
- * Google te staan en concurreert het later met het echte domein. De volgende
- * gewone upload overschrijft beide bestanden weer.
+ * Google te staan en concurreert het later met het echte domein. Hij dwingt
+ * ook geen https af, want het tijdelijke adres van Strato kan geen
+ * certificaat krijgen. De volgende gewone upload overschrijft dat allemaal
+ * weer.
  *
  * Wat er nooit in komt: `.env` (die maak je op de server zelf aan), tests,
  * `tools/`, lokale sessies, logs, inlogpogingen en lokaal geüploade foto's.
  */
 
 import {
-  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
+  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
@@ -62,6 +64,9 @@ const TEMPORARY_ROBOTS = `# Tijdelijk adres: deze site hoort (nog) in geen enkel
 User-agent: *
 Disallow: /
 `;
+
+/** Het stuk van een .htaccess dat https afdwingt, tussen zijn twee markeringen. */
+const HTTPS_BLOCK = /^[ \t]*# >>> https-afdwingen[\s\S]*?# <<< https-afdwingen[ \t]*\r?\n/m;
 
 /**
  * Aanvulling op de .htaccess voor een tijdelijk adres. Een crawler die
@@ -112,8 +117,7 @@ if (FIRST_DEPLOY) {
 }
 
 if (TEMPORARY) {
-  writeFileSync(join(DEPLOY, 'robots.txt'), TEMPORARY_ROBOTS);
-  appendFileSync(join(DEPLOY, '.htaccess'), TEMPORARY_HTACCESS);
+  prepareForTemporaryAddress();
 }
 
 printNextSteps();
@@ -135,10 +139,33 @@ function copyStorageForFirstDeploy() {
   }
 }
 
+function prepareForTemporaryAddress() {
+  const siteHtaccess = join(DEPLOY, '.htaccess');
+
+  removeHttpsRedirect(siteHtaccess);
+  removeHttpsRedirect(join(DEPLOY, API_FOLDER, '.htaccess'));
+  writeFileSync(siteHtaccess, readFileSync(siteHtaccess, 'utf8') + TEMPORARY_HTACCESS);
+  writeFileSync(join(DEPLOY, 'robots.txt'), TEMPORARY_ROBOTS);
+}
+
+/** Haalt het https-blok uit een .htaccess in deploy/. */
+function removeHttpsRedirect(path) {
+  const htaccess = readFileSync(path, 'utf8');
+
+  // Hard falen in plaats van stil doorgaan: met dit blok erin stuurt het
+  // tijdelijke adres elke bezoeker naar een https-adres dat niet werkt.
+  if (!HTTPS_BLOCK.test(htaccess)) {
+    console.error(`De https-markeringen ontbreken in ${relative(DEPLOY, path)}; afgebroken.`);
+    process.exit(1);
+  }
+
+  writeFileSync(path, htaccess.replace(HTTPS_BLOCK, ''));
+}
+
 function printNextSteps() {
   const kind = [
     FIRST_DEPLOY ? 'eerste upload, mét content' : 'update, zonder content',
-    ...(TEMPORARY ? ['tijdelijk adres, buiten Google'] : []),
+    ...(TEMPORARY ? ['tijdelijk adres: zonder https, buiten Google'] : []),
   ].join(', ');
 
   console.log(`

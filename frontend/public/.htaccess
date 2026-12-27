@@ -2,11 +2,6 @@
 #
 # Dit bestand komt via public/ in dist/ terecht en gaat dus mee bij de deploy.
 
-# ── HTTPS afdwingen (CLAUDE.md §11) ──────────────────────────────────────
-#
-# Werkt de site na de deploy niet meer, controleer dan eerst of het
-# SSL-certificaat in het paneel van de hosting actief is — zonder certificaat stuurt
-# deze regel bezoekers in een kringetje.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -34,9 +29,20 @@
     RewriteRule ^overons\.html$ /over-ons [R=301,L]
     RewriteRule ^berichten\.html$ / [R=301,L]
 
+    # ── HTTPS afdwingen (CLAUDE.md §11) ──────────────────────────────────
+    #
+    # Werkt de site na de deploy niet meer, controleer dan eerst of het
+    # SSL-certificaat in het paneel van de hosting actief is: zonder
+    # certificaat stuurt deze regel bezoekers in een kringetje.
+    #
+    # Een tijdelijke upload (deploy:prepare -- --tijdelijk) haalt alles
+    # tussen de twee markeringen weg, omdat het tijdelijke adres van de
+    # hosting geen certificaat kan krijgen. Laat de markeringen dus staan.
+    # >>> https-afdwingen
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+    # <<< https-afdwingen
 
     # ── Geüploade foto's ─────────────────────────────────────────────────
     #
