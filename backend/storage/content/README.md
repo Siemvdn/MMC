@@ -228,9 +228,20 @@ Elk project in `projects` (hoogstens 30):
 | `title` | string | Verplicht, niet leeg |
 | `maker` | string | Mag leeg. Gewone tekst en geen koppeling aan een lid: die zou breken zodra een lid vertrekt |
 | `category` | string | Soort project, mag leeg |
-| `description` | string | Korte beschrijving, hoogstens 600 tekens, mag leeg |
-| `image` | string of `null` | Pad onder `/uploads/` |
+| `description` | string | Korte samenvatting op de kaart, hoogstens 600 tekens, mag leeg |
+| `image` | string of `null` | De hoofdfoto, pad onder `/uploads/` |
 | `imageAlt` | string | Verplicht zodra `image` gevuld is (§14) |
+| `story` | string | Uitgebreide tekst in het projectvenster, hoogstens 2000 tekens. Mag leeg of ontbreken |
+| `photos` | lijst | Extra foto's in het projectvenster, hoogstens tien, elk `{ "image": "/uploads/…", "imageAlt": "…" }` met een verplichte beschrijving. Mag leeg zijn of ontbreken |
+
+`story` en `photos` kwamen later. Projecten die al op de server stonden,
+hebben ze niet, en blijven zo geldig: ontbreken telt als leeg.
+
+Heeft een project een verhaal of extra foto's, dan staat er op de kaart
+"Bekijk project". Een klik opent een venster met alle foto's (de hoofdfoto
+eerst) en het verhaal eronder. Zonder verhaal en extra foto's is de kaart
+niet aan te klikken: het venster zou niets laten zien wat niet al op de kaart
+staat.
 
 De site toont de projecten bij elk bezoek in een andere volgorde. Het
 project dat dan bovenaan komt, staat groot als uitgelicht project met zijn

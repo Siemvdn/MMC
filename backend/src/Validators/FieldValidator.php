@@ -125,6 +125,9 @@ final class FieldValidator
         // Een korte beschrijving bij een project, geen verhaal: hij staat in
         // een kaart en bij het uitgelichte project naast de foto.
         'description' => 600,
+        // Het verhaal van een project, in het venster dat opent als je op
+        // het project klikt. Net zo lang als lopende tekst in een sectie.
+        'story' => 2000,
     ];
 
     private const DEFAULT_MAX_LENGTH = 200;
@@ -135,7 +138,10 @@ final class FieldValidator
      */
     private const MAX_ITEMS = 20;
 
-    /** Hoogstens tien foto's per carrousel; meer wijst op een vergissing. */
+    /**
+     * Hoogstens tien foto's per carrousel, en tien extra foto's per project
+     * (naast de hoofdfoto). Meer wijst op een vergissing.
+     */
     private const MAX_IMAGES = 10;
 
     /**

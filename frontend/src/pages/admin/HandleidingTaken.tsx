@@ -121,6 +121,14 @@ export function ManualTasks() {
           nog is. Een telefoonnummer en e-mailadres vult u alleen in als het lid dat goedvindt. Wat
           u leeg laat, verschijnt niet op de site.
         </p>
+        <p>
+          Bij elk project staat de <strong>korte samenvatting</strong> op de kaart zelf. Onder{' '}
+          <strong>Uitgebreide tekst</strong> vertelt u meer over het project, en met{' '}
+          <strong>Foto toevoegen</strong> zet u er tot tien extra foto&rsquo;s bij. Die ziet een
+          bezoeker pas als hij op het project klikt: dan opent een venster met alle foto&rsquo;s om
+          doorheen te bladeren, de hoofdfoto eerst, en de tekst eronder. Laat u de uitgebreide tekst
+          en de extra foto&rsquo;s leeg, dan is het project niet aan te klikken.
+        </p>
 
         <h3>Weghalen</h3>
         <p>

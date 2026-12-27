@@ -122,7 +122,10 @@ export function ManualStart() {
         <PartsTable
           rows={[
             ['1. Kop van de pagina', TODO_BLOCK],
-            ['2. Projecten', 'Alle projecten; het bovenste staat groot als uitgelicht project'],
+            [
+              '2. Projecten',
+              'Alle projecten. Bij elk bezoek staat een ander project groot bovenaan',
+            ],
             ['3. Blok met knop', TODO_BLOCK],
           ]}
         />

@@ -117,6 +117,44 @@
   color: var(--color-link-accent-hover);
 }
 
+/*
+ * Een projectkaart kan een "Bekijk project"-knop hebben die zich onzichtbaar
+ * over de hele kaart uitstrekt; de kaart is daar het ankerpunt voor.
+ */
+.cardClickable {
+  position: relative;
+}
+
+.openButton {
+  composes: cardLink;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.openButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+/* De focusring staat om de hele kaart, niet alleen om de twee woorden. */
+.openButton:focus-visible {
+  outline: none;
+}
+
+.openButton:focus-visible::after {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cardClickable:has(.openButton:hover) .openButton {
+  color: var(--color-link-accent-hover);
+  text-decoration: underline;
+}
+
 /* Het soort project, als label boven de titel. */
 .chip {
   margin-bottom: var(--space-1);

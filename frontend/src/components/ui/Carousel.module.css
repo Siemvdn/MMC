@@ -26,6 +26,31 @@
 }
 
 /*
+ * In het projectvenster liggend en met de hele foto in beeld: een staande
+ * kast en een brede tafel moeten allebei helemaal te zien zijn. De lege
+ * ruimte ernaast krijgt de kleur van een getint vlak, niet van een lijst.
+ */
+.stageGallery {
+  aspect-ratio: 3 / 2;
+  background: var(--color-section-bg);
+}
+
+.stageGallery .slide {
+  object-fit: contain;
+}
+
+/*
+ * Op een telefoon is een liggend vlak maar een paar centimeter hoog, en een
+ * staande kast wordt daarin piepklein. Vierkant is een middenweg tussen
+ * staande en liggende foto's.
+ */
+@media (max-width: 640px) {
+  .stageGallery {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/*
  * Vier varianten, één per combinatie van vertrekkend/aankomend en richting.
  * `forwards` houdt de eindstand vast: zonder dat zou de weggeschoven foto na
  * de animatie terugspringen naar het midden, nog altijd zichtbaar tot React
@@ -122,4 +147,13 @@
 
 .dotActive {
   background: var(--color-indicator-active);
+}
+
+/* Op welke foto je bent in het projectvenster, bijvoorbeeld "2 / 6". */
+.counter {
+  min-width: 4em;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }

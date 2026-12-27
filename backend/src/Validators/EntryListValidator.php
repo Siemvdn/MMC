@@ -26,6 +26,9 @@ final class EntryListValidator
      * helemaal ontbreken: content die al op de server staat, blijft zo geldig
      * zonder dat iemand hem opnieuw hoeft te uploaden (CLAUDE.md §18, §20).
      *
+     * `photoLists` zijn lijsten extra foto's, elk met een verplichte
+     * beschrijving. Ook die kwamen later en mogen dus ontbreken.
+     *
      * De bovengrenzen zijn ruim gekozen voor een collectief, maar houden een
      * plakfout in het beheer tegen voordat die het contentbestand opblaast.
      *
@@ -35,6 +38,7 @@ final class EntryListValidator
      *     required: list<string>,
      *     optional: list<string>,
      *     addedLater: list<string>,
+     *     photoLists: list<string>,
      * }>
      */
     private const LISTS = [
@@ -44,13 +48,17 @@ final class EntryListValidator
             'required' => ['name'],
             'optional' => ['specialty', 'website'],
             'addedLater' => ['bio', 'phone', 'email'],
+            'photoLists' => [],
         ],
         self::TYPE_PROJECTS => [
             'label' => 'project',
             'max' => 30,
             'required' => ['title'],
             'optional' => ['maker', 'category', 'description'],
-            'addedLater' => [],
+            // Het verhaal en de foto's die in het projectvenster staan; de
+            // beschrijving is de korte samenvatting op de kaart.
+            'addedLater' => ['story'],
+            'photoLists' => ['photos'],
         ],
     ];
 
@@ -109,6 +117,7 @@ final class EntryListValidator
      *     required: list<string>,
      *     optional: list<string>,
      *     addedLater: list<string>,
+     *     photoLists: list<string>,
      * } $list
      */
     private function checkEntry(mixed $entry, array $list, string $where): ValidationResult
@@ -125,7 +134,7 @@ final class EntryListValidator
 
         $this->checkForUnknownKeys(
             $entry,
-            [...$textFields, ...$list['addedLater'], ...self::IMAGE_FIELDS],
+            [...$textFields, ...$list['addedLater'], ...$list['photoLists'], ...self::IMAGE_FIELDS],
             $where,
             $result,
         );
@@ -147,6 +156,14 @@ final class EntryListValidator
         foreach ($list['required'] as $field) {
             if (is_string($entry[$field] ?? null) && trim($entry[$field]) === '') {
                 $result->add(sprintf('%s: veld %s mag niet leeg zijn.', $where, $field));
+            }
+        }
+
+        foreach ($list['photoLists'] as $field) {
+            if (array_key_exists($field, $entry)) {
+                $result->absorb(
+                    $this->fields->check($entry[$field], FieldValidator::TYPE_IMAGES, $field, $where),
+                );
             }
         }
 

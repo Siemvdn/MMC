@@ -1,0 +1,98 @@
+/*
+ * Het venster staat midden in beeld en is nooit hoger dan het scherm: wat
+ * niet past, scrollt binnen het venster. `dvh` houdt op een telefoon
+ * rekening met de adresbalk die in- en uitschuift.
+ */
+.dialog {
+  width: min(960px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--color-card-bg);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--walnut-900) 70%, transparent);
+}
+
+/* Zolang het venster open is, scrollt de pagina erachter niet mee. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.content {
+  position: relative;
+  padding: var(--space-6);
+}
+
+/*
+ * Rechtsboven en altijd in beeld, ook als de bezoeker naar het verhaal
+ * onder de foto's scrolt.
+ */
+.close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: 0 0 calc(-1 * var(--touch-target)) auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-card-bg);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-h3);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-action-secondary-hover);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: var(--measure-lead);
+  margin-top: var(--space-6);
+}
+
+.chip {
+  composes: chip from './Collections.module.css';
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-h2-panel);
+}
+
+.maker {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.story {
+  margin-top: var(--space-3);
+  color: var(--color-text-prose);
+  line-height: var(--line-height-body);
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: var(--space-4);
+  }
+
+  .title {
+    font-size: var(--font-size-h2-mobile);
+  }
+}

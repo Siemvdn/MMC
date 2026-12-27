@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { Heading } from '../ui/Heading';
@@ -7,11 +9,12 @@ import { TEASER_SOURCE_PAGE } from '../../constants/teaser';
 import { usePageContent } from '../../hooks/usePageContent';
 import { useShuffled } from '../../hooks/useShuffled';
 import { membersIn, projectsIn } from '../../utils/collectionItems';
-import type { TeaserSection, TeaserSource } from '../../types/content';
+import type { Project, TeaserSection, TeaserSource } from '../../types/content';
 import { CardSkeletons } from './CardSkeletons';
 import { cardTitleTag } from './cardTitle';
 import { MemberCard } from './MemberCard';
 import { ProjectCard } from './ProjectCard';
+import { ProjectDialog } from './ProjectDialog';
 import { sectionClass, type SectionComponentProps } from './sectionShared';
 import styles from './Collections.module.css';
 
@@ -52,6 +55,7 @@ export function Teaser({ section, level, marker, banded }: SectionComponentProps
   const shuffledProjects = useShuffled(projectsIn(sections));
   const members = section.source === 'members' ? shuffledMembers.slice(0, count) : [];
   const projects = section.source === 'projects' ? shuffledProjects.slice(0, count) : [];
+  const [openProject, setOpenProject] = useState<Project | null>(null);
 
   if (state.status === 'success' && members.length === 0 && projects.length === 0) {
     return null;
@@ -113,11 +117,21 @@ export function Teaser({ section, level, marker, banded }: SectionComponentProps
                 key={`${project.title}-${String(index)}`}
                 project={project}
                 titleTag={titleTag}
+                onOpen={setOpenProject}
               />
             ))}
           </ul>
         )}
       </Container>
+
+      {section.source === 'projects' && (
+        <ProjectDialog
+          project={openProject}
+          onClose={() => {
+            setOpenProject(null);
+          }}
+        />
+      )}
     </section>
   );
 }

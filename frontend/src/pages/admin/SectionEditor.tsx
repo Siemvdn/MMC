@@ -1,10 +1,11 @@
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 
 import { Choice } from '../../components/ui/Choice';
 import { Field } from '../../components/ui/Field';
-import { useImageUpload } from '../../hooks/useImageUpload';
 import { ImageField } from './ImageField';
-import { ProjectsFields, TeaserFields } from './CollectionFields';
+import { ImageListEditor } from './ImageListEditor';
+import { ProjectsFields } from './ProjectsFields';
+import { TeaserFields } from './TeaserFields';
 import { MembersFields } from './MembersFields';
 import type { AdminSection } from '../../types/adminContent';
 import type { PageSlug } from '../../constants/routes';
@@ -15,11 +16,13 @@ import type {
   ImagePosition,
   ListItem,
   ListVariant,
-  QuoteImage,
   SectionBackground,
 } from '../../types/content';
 import { SECTION_LABELS, sectionElementId } from './sectionTools';
 import styles from './EditorPage.module.css';
+
+/** De klant vroeg hier expliciet om een maximum van tien foto's per carrousel. */
+const MAX_QUOTE_IMAGES = 10;
 
 /** Hoe de indelingskeuzes in het beheer heten. */
 const LAYOUT_LABELS: Record<string, string> = {
@@ -355,10 +358,11 @@ function Fields({ section, fieldId, csrfToken, limits, choices, onChange }: Fiel
             }}
             multiline
           />
-          <QuoteImagesEditor
+          <ImageListEditor
             images={section.images}
             fieldId={fieldId}
             csrfToken={csrfToken}
+            max={MAX_QUOTE_IMAGES}
             onChange={(images) => {
               onChange({ ...section, images });
             }}
@@ -636,117 +640,5 @@ function ItemsEditor({ items, fieldId, onChange }: ItemsEditorProps) {
         Item toevoegen
       </button>
     </>
-  );
-}
-
-interface QuoteImagesEditorProps {
-  images: QuoteImage[];
-  fieldId: string;
-  csrfToken: string;
-  onChange: (images: QuoteImage[]) => void;
-}
-
-/** De klant vroeg hier expliciet om een maximum van tien foto's per carrousel. */
-const MAX_QUOTE_IMAGES = 10;
-
-/**
- * De foto's van een citaatblok: één foto toont gewoon die ene foto, twee of
- * meer worden op de site een carrousel.
- *
- * Anders dan bij ImageField komt een foto hier pas in de lijst te staan zodra
- * de upload is geslaagd — een lege plek zou geen geldige waarde voor `image`
- * zijn (dat mag hier, anders dan bij een los afbeeldingsveld, nooit `null`
- * zijn: een ontbrekende foto laat je gewoon weg uit de lijst).
- */
-function QuoteImagesEditor({ images, fieldId, csrfToken, onChange }: QuoteImagesEditorProps) {
-  const { busy, upload } = useImageUpload(csrfToken);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  async function handleAdd(file: File): Promise<void> {
-    const path = await upload(file);
-
-    if (path !== null) {
-      onChange([...images, { image: path, imageAlt: '' }]);
-    }
-
-    if (inputRef.current !== null) {
-      inputRef.current.value = '';
-    }
-  }
-
-  function updateAlt(index: number, imageAlt: string): void {
-    onChange(
-      images.map((entry, position) => (position === index ? { ...entry, imageAlt } : entry)),
-    );
-  }
-
-  return (
-    <div>
-      <ul className={styles.items}>
-        {images.map((entry, index) => (
-          // De index als sleutel mag hier: foto's hebben geen eigen
-          // identiteit buiten hun plek in de lijst.
-          <li key={`${fieldId}-foto-${String(index)}`} className={styles.item}>
-            <div className={styles.itemHeader}>
-              <span>Foto {index + 1}</span>
-              <button
-                type="button"
-                className={styles.toolButton}
-                onClick={() => {
-                  onChange(images.filter((_entry, position) => position !== index));
-                }}
-                aria-label={`Foto ${String(index + 1)} verwijderen`}
-              >
-                Verwijderen
-              </button>
-            </div>
-
-            <div className={styles.imagePreview}>
-              {/* Leeg alt: dit is een voorbeeldweergave binnen het beheer, de
-                  echte beschrijving staat in het veld eronder. */}
-              <img src={entry.image} alt="" className={styles.thumbnail} />
-              <span className={styles.imagePath}>{entry.image}</span>
-            </div>
-
-            <Field
-              id={`${fieldId}-foto-${String(index)}-alt`}
-              label="Beschrijving van de foto (verplicht)"
-              value={entry.imageAlt}
-              onChange={(imageAlt) => {
-                updateAlt(index, imageAlt);
-              }}
-              error={
-                entry.imageAlt.trim() === ''
-                  ? 'Beschrijf kort wat er op de foto staat. Zonder beschrijving kan de pagina niet opgeslagen worden.'
-                  : undefined
-              }
-            />
-          </li>
-        ))}
-      </ul>
-
-      {images.length < MAX_QUOTE_IMAGES && (
-        <>
-          <label className={styles.fileButton} htmlFor={`${fieldId}-nieuwe-foto`}>
-            {busy ? 'Bezig met verkleinen…' : 'Foto toevoegen'}
-          </label>
-          <input
-            ref={inputRef}
-            id={`${fieldId}-nieuwe-foto`}
-            className={styles.fileInput}
-            type="file"
-            accept="image/*"
-            disabled={busy}
-            onChange={(event) => {
-              const chosen = event.target.files?.[0];
-
-              if (chosen !== undefined) {
-                void handleAdd(chosen);
-              }
-            }}
-          />
-        </>
-      )}
-    </div>
   );
 }

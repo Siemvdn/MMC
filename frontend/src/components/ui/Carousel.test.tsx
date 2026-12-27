@@ -178,4 +178,68 @@ describe('Carousel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volgende foto' }));
     expect(screen.getByRole('img', { name: 'Twee' })).toBeDefined();
   });
+
+  it('gaat bij vegen naar links naar de volgende foto, en naar rechts terug', () => {
+    render(<Carousel images={images} />);
+    const stage = screen.getByRole('img', { name: 'Een' }).parentElement as HTMLElement;
+
+    fireEvent.touchStart(stage, { touches: [{ clientX: 300 }] });
+    fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 200 }] });
+    expect(screen.getByRole('img', { name: 'Twee' })).toBeDefined();
+
+    fireEvent.touchStart(stage, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 300 }] });
+    expect(screen.getByRole('img', { name: 'Een' })).toBeDefined();
+  });
+
+  it('ziet een tik niet als vegen', () => {
+    render(<Carousel images={images} />);
+    const stage = screen.getByRole('img', { name: 'Een' }).parentElement as HTMLElement;
+
+    fireEvent.touchStart(stage, { touches: [{ clientX: 300 }] });
+    fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 290 }] });
+    expect(screen.getByRole('img', { name: 'Een' })).toBeDefined();
+  });
+});
+
+/**
+ * In het projectvenster bladert de bezoeker zelf: geen automatische
+ * wisseling, en een teller in plaats van bolletjes.
+ */
+describe('Carousel als galerij', () => {
+  const images = [
+    { src: '/uploads/een.jpg', alt: 'Een' },
+    { src: '/uploads/twee.jpg', alt: 'Twee' },
+  ];
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('schuift niet vanzelf door', () => {
+    vi.useFakeTimers();
+    render(<Carousel images={images} variant="gallery" intervalMs={10_000} />);
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByRole('img', { name: 'Een' })).toBeDefined();
+  });
+
+  it('toont een teller in plaats van bolletjes', () => {
+    render(<Carousel images={images} variant="gallery" />);
+
+    expect(screen.getByText('1 / 2')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Foto 2 van 2' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Volgende foto' }));
+    expect(screen.getByText('2 / 2')).toBeDefined();
+  });
+
+  it('toont bij één foto die foto zonder bediening', () => {
+    render(<Carousel images={[{ src: '/uploads/een.jpg', alt: 'Een' }]} variant="gallery" />);
+
+    expect(screen.getByRole('img', { name: 'Een' })).toBeDefined();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

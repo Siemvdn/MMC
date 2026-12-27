@@ -96,12 +96,13 @@ export interface ProseSection {
 }
 
 /**
- * Eén foto in de carrousel van een citaatblok.
+ * Eén foto in een reeks: de carrousel van een citaatblok, of de extra foto's
+ * van een project.
  *
  * Anders dan het losse afbeeldingsveld elders is hier geen `null`-toestand:
- * een lege plek in de carrousel laat je gewoon weg.
+ * een lege plek in de reeks laat je gewoon weg.
  */
-export interface QuoteImage {
+export interface GalleryImage {
   image: string;
   imageAlt: string;
 }
@@ -118,7 +119,7 @@ export interface QuoteSection {
   text: string;
   supportingText: string;
   /** Hoogstens tien; leeg betekent geen foto's. */
-  images: QuoteImage[];
+  images: GalleryImage[];
   imagePosition: ImagePosition;
 }
 
@@ -187,9 +188,18 @@ export interface Project {
   /** Gewone tekst en geen koppeling aan een lid: die zou breken als een lid vertrekt. */
   maker: string;
   category: string;
+  /** De korte samenvatting op de kaart. */
   description: string;
   image: string | null;
   imageAlt: string;
+  /*
+   * Het verhaal en de extra foto's kwamen later. In projecten die al op de
+   * server stonden ontbreken ze, en dat telt als leeg: vandaar optioneel.
+   */
+  /** Het verhaal in het projectvenster, dat opent als je op het project klikt. */
+  story?: string;
+  /** Extra foto's in het projectvenster, na de hoofdfoto. Hoogstens tien. */
+  photos?: GalleryImage[];
 }
 
 /** De projecten; het eerste wordt groot getoond als uitgelicht project. */
