@@ -64,7 +64,14 @@ php backend/tools/hash-password.php
 
 Plak de regel `ADMIN_PASSWORD_HASH=…` die het toont in `backend/.env`. Op
 Windows is het wachtwoord tijdens het typen zichtbaar; het script meldt dat.
-Wachtwoord kwijt? Draai het script opnieuw en vervang de regel.
+
+Dit is het wachtwoord om mee te beginnen. De beheerder kan het daarna zelf
+wijzigen onder **Wachtwoord** in het beheer. Het nieuwe staat dan (als hash) in
+`backend/storage/auth/password.json` en gaat voor op `.env`.
+
+**Wachtwoord vergeten?** Draai het script opnieuw, vervang de regel in `.env` en
+verwijder `storage/auth/password.json` als dat bestaat. Op de server doe je dat
+via SFTP. Alle sessies van het oude wachtwoord zijn daarna ongeldig.
 
 **4. `APP_SECRET` genereren.**
 

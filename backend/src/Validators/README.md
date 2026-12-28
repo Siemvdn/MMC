@@ -10,5 +10,5 @@ beveiliging (CLAUDE.md §7, §11).
 
 Twee soorten werk komen hier terecht:
 
-- invoer van formulieren (contactaanvraag, login);
+- invoer van formulieren (contactaanvraag, login, nieuw wachtwoord);
 - de structuur van een content-JSON vóórdat een repository hem wegschrijft.

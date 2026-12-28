@@ -18,8 +18,8 @@ enum LoginStatus
     case Blocked;
 
     /**
-     * De inloggegevens ontbreken in .env. Dat is een installatiefout, geen
-     * verkeerde invoer, en hoort dus wél apart herkend en gelogd te worden.
+     * De inloggegevens ontbreken of zijn onleesbaar. Dat is een
+     * installatiefout, geen verkeerde invoer, en hoort dus wél apart herkend en gelogd te worden.
      */
     case NotConfigured;
 }

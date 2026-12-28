@@ -55,7 +55,6 @@ export function ManualExtra() {
             toont.
           </li>
           <li>Het logo in het tabblad van de browser, de kleuren en de lettertypes.</li>
-          <li>Uw wachtwoord.</li>
         </ul>
       </ManualSection>
 
@@ -65,6 +64,11 @@ export function ManualExtra() {
             <strong>&ldquo;Inloggen lukte niet&rdquo;</strong>: controleer uw gebruikersnaam en
             wachtwoord (let op hoofdletters). Het systeem zegt bewust niet welke van de twee fout
             is. Na vijf mislukte pogingen even een kwartier wachten.
+          </li>
+          <li>
+            <strong>U bent uw wachtwoord vergeten</strong>: dat kunt u niet zelf herstellen. Vraag{' '}
+            {SUPPORT_CONTACT} om een nieuw wachtwoord in te stellen, en kies daarna zelf een ander
+            onder <strong>Wachtwoord</strong> in het menu.
           </li>
           <li>
             <strong>Er verschijnt een rode melding bij het opslaan</strong>: lees wat erin staat.

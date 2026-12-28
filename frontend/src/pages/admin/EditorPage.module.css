@@ -43,10 +43,6 @@
   background: var(--color-action-secondary-hover);
 }
 
-.menuButtonManual {
-  margin-top: var(--space-4);
-}
-
 .menuButtonActive {
   background: var(--color-action-bg);
   color: var(--color-action-text);

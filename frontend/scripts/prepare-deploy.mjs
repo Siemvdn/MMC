@@ -23,7 +23,8 @@
  * weer.
  *
  * Wat er nooit in komt: `.env` (die maak je op de server zelf aan), tests,
- * `tools/`, lokale sessies, logs, inlogpogingen en lokaal geüploade foto's.
+ * `tools/`, lokale sessies, logs, inlogpogingen, het beheerwachtwoord en
+ * lokaal geüploade foto's.
  */
 
 import {
@@ -54,7 +55,7 @@ const TEMPORARY = process.argv.includes('--tijdelijk');
 const API_FOLDER = 'api';
 
 /** Mappen in `storage/` die op de server moeten bestaan, maar altijd leeg vertrekken. */
-const RUNTIME_FOLDERS = ['logs', 'sessions', 'rate-limit'];
+const RUNTIME_FOLDERS = ['logs', 'sessions', 'rate-limit', 'auth'];
 
 /** Wat er van de uploadmap mee mag: alleen de beveiliging, nooit lokale testfoto's. */
 const UPLOADS_KEEP = '.htaccess';

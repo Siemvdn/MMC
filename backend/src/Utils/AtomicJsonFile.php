@@ -33,6 +33,8 @@ final class AtomicJsonFile
     private const TEMPORARY_PREFIX = 'atomic-';
 
     /**
+     * De rechten van een gewoon bestand.
+     *
      * Expliciet gezet omdat tempnam() platformafhankelijke rechten geeft
      * (0600 op Linux, 0666 op Windows) en het doelbestand die na de rename
      * erft. Zonder deze regel zou het bestand op de server 0600 worden, en dan
@@ -44,7 +46,7 @@ final class AtomicJsonFile
      * controleren; op Linux-hosting werkt hij wel — en daar doet
      * hij ertoe.
      */
-    private const FILE_PERMISSIONS = 0644;
+    public const DEFAULT_PERMISSIONS = 0644;
 
     private const ENCODE_FLAGS = JSON_PRETTY_PRINT
         | JSON_UNESCAPED_SLASHES
@@ -58,10 +60,13 @@ final class AtomicJsonFile
      *        content, waar een foutieve wijziging terug te draaien moet zijn
      *        (§10). Uit voor vluchtige gegevens zoals inlogpogingen, waar een
      *        .bak alleen ruis oplevert.
+     * @param int $permissions De rechten op het bestand. Strenger voor iets dat
+     *        niemand anders op de gedeelde server hoort te kunnen lezen.
      */
     public function __construct(
         private readonly string $path,
         private readonly bool $keepBackup = true,
+        private readonly int $permissions = self::DEFAULT_PERMISSIONS,
     ) {
     }
 
@@ -133,21 +138,76 @@ final class AtomicJsonFile
      */
     public function write(array $data): void
     {
+        $json = $this->encode($data);
+
+        $this->whileLocked(function () use ($json): void {
+            $this->replaceWith($json);
+        });
+    }
+
+    /**
+     * Leest, wijzigt en schrijft onder één slot.
+     *
+     * Nodig zodra de nieuwe inhoud van de oude afhangt, zoals bij een teller.
+     * Met een losse read() en write() lezen twee gelijktijdige verzoeken
+     * allebei dezelfde stand, en telt er maar één mee.
+     *
+     * @param callable(array<array-key, mixed>): (array<array-key, mixed>|null) $change
+     *        Krijgt de huidige inhoud, of een lege array als het bestand
+     *        ontbreekt of onleesbaar is. Geeft de nieuwe inhoud terug, of
+     *        `null` om niets te schrijven.
+     *
+     * @throws JsonFileError als er iets misgaat; het bestaande bestand blijft
+     *         dan ongemoeid
+     */
+    public function update(callable $change): void
+    {
+        $this->whileLocked(function () use ($change): void {
+            $changed = $change($this->readOrEmpty());
+
+            if ($changed !== null) {
+                $this->replaceWith($this->encode($changed));
+            }
+        });
+    }
+
+    /** @return array<array-key, mixed> */
+    private function readOrEmpty(): array
+    {
         try {
-            $json = json_encode($data, self::ENCODE_FLAGS);
+            return $this->read();
+        } catch (JsonFileError) {
+            return [];
+        }
+    }
+
+    /** @param array<array-key, mixed> $data */
+    private function encode(array $data): string
+    {
+        try {
+            return json_encode($data, self::ENCODE_FLAGS);
         } catch (JsonException $exception) {
             throw new JsonFileError('De gegevens konden niet naar JSON omgezet worden.', 0, $exception);
         }
+    }
 
+    /** @param callable(): void $action */
+    private function whileLocked(callable $action): void
+    {
         $lock = $this->acquireLock();
 
         try {
-            $this->backup();
-            $this->writeAtomically($json);
+            $action();
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    private function replaceWith(string $json): void
+    {
+        $this->backup();
+        $this->writeAtomically($json);
     }
 
     /**
@@ -217,7 +277,7 @@ final class AtomicJsonFile
                 throw new JsonFileError('Het tijdelijke bestand kon niet geschreven worden.');
             }
 
-            if (!chmod($temporary, self::FILE_PERMISSIONS)) {
+            if (!chmod($temporary, $this->permissions)) {
                 throw new JsonFileError('De rechten op het tijdelijke bestand konden niet gezet worden.');
             }
 

@@ -127,6 +127,21 @@ describe('ToastProvider', () => {
     expect(screen.getAllByText('Er klopt iets niet.')).toHaveLength(2);
   });
 
+  /** "Opgeslagen" naast een oude "klopt niet" laat je raden wat er nu waar is. */
+  it('ruimt oude foutmeldingen op zodra het wel gelukt is', () => {
+    render(
+      <ToastProvider>
+        <Knoppen />
+      </ToastProvider>,
+    );
+
+    klik('fout');
+    klik('gelukt');
+
+    expect(screen.queryByText('Er klopt iets niet.')).toBeNull();
+    expect(screen.getByText('Opgeslagen.')).toBeDefined();
+  });
+
   /**
    * Zonder provider stil niets doen zou betekenen dat een foutmelding
    * spoorloos verdwijnt — precies wat dit systeem moet voorkomen.

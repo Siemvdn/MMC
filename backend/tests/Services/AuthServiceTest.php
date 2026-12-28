@@ -7,7 +7,9 @@ namespace App\Tests\Services;
 use App\Config\Config;
 use App\Http\CsrfToken;
 use App\Http\Session;
+use App\Repositories\AdminPasswordRepository;
 use App\Repositories\RateLimitRepository;
+use App\Services\AdminCredentials;
 use App\Services\AuthService;
 use App\Services\LoginStatus;
 use App\Services\RateLimiter;
@@ -45,7 +47,7 @@ final class AuthServiceTest extends TestCase
 
         $this->auth = $this->buildAuthService(
             self::USERNAME,
-            password_hash(self::PASSWORD, PASSWORD_DEFAULT),
+            self::hash(self::PASSWORD),
         );
     }
 
@@ -134,7 +136,7 @@ final class AuthServiceTest extends TestCase
         $csrfToken = new CsrfToken(new Session($this->directory));
         $auth = $this->buildAuthService(
             self::USERNAME,
-            password_hash(self::PASSWORD, PASSWORD_DEFAULT),
+            self::hash(self::PASSWORD),
             $csrfToken,
         );
 
@@ -178,13 +180,24 @@ final class AuthServiceTest extends TestCase
         );
 
         $session = new Session($this->directory);
+        $logger = new Logger($this->directory . '/test.log');
 
         return new AuthService(
-            Config::fromEnvFile($envFile),
+            new AdminCredentials(
+                Config::fromEnvFile($envFile),
+                new AdminPasswordRepository($this->directory . '/password.json'),
+                $logger,
+            ),
             $session,
             $csrfToken ?? new CsrfToken($session),
             new RateLimiter(new RateLimitRepository($this->directory), 'test-geheim'),
-            new Logger($this->directory . '/test.log'),
+            $logger,
         );
+    }
+
+    /** De goedkoopste variant: hier gaat het om de controle, niet om hoe sterk de hash is. */
+    private static function hash(string $password): string
+    {
+        return password_hash($password, PASSWORD_BCRYPT, ['cost' => 4]);
     }
 }

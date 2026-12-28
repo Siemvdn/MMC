@@ -27,6 +27,7 @@ final class Paths
         public readonly string $errorLog,
         public readonly string $sessions,
         public readonly string $rateLimit,
+        public readonly string $adminPassword,
     ) {
     }
 
@@ -52,10 +53,11 @@ final class Paths
             uploads: $publicDir . '/uploads',
             logs: $logs,
             errorLog: $logs . '/error.log',
-            // Sessiebestanden en inlogpogingen staan onder storage/, dat door
-            // een .htaccess volledig afgeschermd is (§11).
+            // Sessiebestanden, inlogpogingen en de wachtwoordhash staan onder
+            // storage/, dat door een .htaccess volledig afgeschermd is (§11).
             sessions: $storage . '/sessions',
             rateLimit: $storage . '/rate-limit',
+            adminPassword: $storage . '/auth/password.json',
         );
     }
 }

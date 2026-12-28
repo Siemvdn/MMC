@@ -92,4 +92,6 @@ echo PHP_EOL;
 echo 'Zet deze regel in backend/.env:', PHP_EOL, PHP_EOL;
 echo 'ADMIN_PASSWORD_HASH=', $hash, PHP_EOL, PHP_EOL;
 echo 'Het wachtwoord zelf komt nergens te staan. Raak je het kwijt, draai dan', PHP_EOL;
-echo 'dit script opnieuw en vervang de regel.', PHP_EOL;
+echo 'dit script opnieuw en vervang de regel.', PHP_EOL, PHP_EOL;
+echo 'Is het wachtwoord ooit in het beheer gewijzigd, verwijder dan ook', PHP_EOL;
+echo 'storage/auth/password.json: zolang dat bestaat, telt .env niet mee.', PHP_EOL;

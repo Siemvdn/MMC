@@ -38,6 +38,12 @@ final class Logger
         $this->write($line);
     }
 
+    /** Voor iets dat goed ging, maar dat later terug te vinden moet zijn. */
+    public function info(string $message): void
+    {
+        $this->write(sprintf('[%s] INFO %s', gmdate('Y-m-d\TH:i:s\Z'), $message));
+    }
+
     private function write(string $line): void
     {
         $directory = dirname($this->logFile);

@@ -6,7 +6,12 @@ import { useFetch } from '../../hooks/useFetch';
 import { useToast } from '../../hooks/useToast';
 import { useWideScreen } from '../../hooks/useWideScreen';
 import { ApiError } from '../../services/apiClient';
-import { fetchContent, restoreContent, saveContent } from '../../services/adminApi';
+import {
+  fetchContent,
+  restoreContent,
+  saveContent,
+  type AdminSession,
+} from '../../services/adminApi';
 import {
   isPageContent,
   type AdminContent,
@@ -14,6 +19,7 @@ import {
   type AdminSection,
 } from '../../types/adminContent';
 import { Handleiding } from './Handleiding';
+import { PasswordPage } from './PasswordPage';
 import { PreviewPane } from './PreviewPane';
 import { companionOf, previewFor } from './previewContent';
 import { SectionEditor } from './SectionEditor';
@@ -33,6 +39,15 @@ import styles from './EditorPage.module.css';
 /** De sleutel van de handleiding in de zijbalk. Geen content-bestand, dus apart gehouden. */
 const MANUAL_PAGE = 'handleiding';
 
+/** Het scherm om het wachtwoord te wijzigen; ook geen content-bestand. */
+const PASSWORD_PAGE = 'wachtwoord';
+
+/** Onder de pagina's in de zijbalk: wat niet over de inhoud van de site gaat. */
+const TOOLS = [
+  { page: MANUAL_PAGE, label: 'Handleiding' },
+  { page: PASSWORD_PAGE, label: 'Wachtwoord' },
+] as const;
+
 /** Wat er in de zijbalk staat, en welk bestand daarbij hoort. */
 const DOCUMENTS = [
   { page: 'home', label: 'Home' },
@@ -47,11 +62,12 @@ const DOCUMENTS = [
 export interface EditorPageProps {
   username: string;
   csrfToken: string;
-  onLoggedOut: () => void;
+  /** Na het wijzigen van het wachtwoord geldt er een nieuwe sessie. */
+  onSessionChange: (session: AdminSession) => void;
   onLogout: () => void;
 }
 
-export function EditorPage({ username, csrfToken, onLogout }: EditorPageProps) {
+export function EditorPage({ username, csrfToken, onSessionChange, onLogout }: EditorPageProps) {
   const [page, setPage] = useState<string>('home');
 
   return (
@@ -60,34 +76,11 @@ export function EditorPage({ username, csrfToken, onLogout }: EditorPageProps) {
         <span className={styles.brand}>Beheer</span>
 
         <div className={styles.menu}>
-          {DOCUMENTS.map((document) => (
-            <button
-              key={document.page}
-              type="button"
-              className={`${styles.menuButton} ${
-                document.page === page ? styles.menuButtonActive : ''
-              }`}
-              aria-current={document.page === page ? 'page' : undefined}
-              onClick={() => {
-                setPage(document.page);
-              }}
-            >
-              {document.label}
-            </button>
-          ))}
+          <MenuButtons items={DOCUMENTS} active={page} onSelect={setPage} />
+        </div>
 
-          <button
-            type="button"
-            className={`${styles.menuButton} ${styles.menuButtonManual} ${
-              page === MANUAL_PAGE ? styles.menuButtonActive : ''
-            }`}
-            aria-current={page === MANUAL_PAGE ? 'page' : undefined}
-            onClick={() => {
-              setPage(MANUAL_PAGE);
-            }}
-          >
-            Handleiding
-          </button>
+        <div className={styles.menu}>
+          <MenuButtons items={TOOLS} active={page} onSelect={setPage} />
         </div>
 
         <div className={styles.sidebarFooter}>
@@ -101,15 +94,45 @@ export function EditorPage({ username, csrfToken, onLogout }: EditorPageProps) {
       {/* De sleutel zorgt dat het formulier opnieuw opgebouwd wordt bij het
           wisselen van pagina, in plaats van dat er bewerkingen van de vorige
           pagina blijven staan. */}
-      {page === MANUAL_PAGE ? (
+      {page === MANUAL_PAGE && (
         <main className={styles.content}>
           <Handleiding />
         </main>
-      ) : (
+      )}
+
+      {page === PASSWORD_PAGE && (
+        <main className={styles.content}>
+          <PasswordPage username={username} csrfToken={csrfToken} onChanged={onSessionChange} />
+        </main>
+      )}
+
+      {page !== MANUAL_PAGE && page !== PASSWORD_PAGE && (
         <DocumentEditor key={page} page={page} csrfToken={csrfToken} />
       )}
     </div>
   );
+}
+
+interface MenuButtonsProps {
+  items: readonly { page: string; label: string }[];
+  active: string;
+  onSelect: (page: string) => void;
+}
+
+function MenuButtons({ items, active, onSelect }: MenuButtonsProps) {
+  return items.map((item) => (
+    <button
+      key={item.page}
+      type="button"
+      className={`${styles.menuButton} ${item.page === active ? styles.menuButtonActive : ''}`}
+      aria-current={item.page === active ? 'page' : undefined}
+      onClick={() => {
+        onSelect(item.page);
+      }}
+    >
+      {item.label}
+    </button>
+  ));
 }
 
 interface DocumentEditorProps {

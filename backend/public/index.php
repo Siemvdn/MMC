@@ -9,6 +9,7 @@ use App\Config\Paths;
 use App\Controllers\AdminContentController;
 use App\Controllers\AuthController;
 use App\Controllers\ContactController;
+use App\Controllers\PasswordController;
 use App\Controllers\UploadController;
 use App\Controllers\ContentController;
 use App\Http\ErrorCode;
@@ -22,18 +23,22 @@ use App\Middleware\AdminPipeline;
 use App\Middleware\RequireAdmin;
 use App\Middleware\SecurityHeaders;
 use App\Middleware\VerifyCsrfToken;
+use App\Repositories\AdminPasswordRepository;
 use App\Repositories\ContentRepository;
 use App\Repositories\RateLimitRepository;
+use App\Services\AdminCredentials;
 use App\Services\AuthService;
 use App\Services\ContactRecipient;
 use App\Services\ContactService;
 use App\Services\ContentService;
 use App\Services\ImageDimensions;
 use App\Services\NativeMailer;
+use App\Services\PasswordService;
 use App\Services\RateLimiter;
 use App\Services\UploadService;
 use App\Utils\Logger;
 use App\Validators\ContactValidator;
+use App\Validators\PasswordValidator;
 
 /*
  * Front controller: het enige bestand in deze map dat PHP uitvoert. Alle
@@ -133,8 +138,18 @@ $rateLimiter = new RateLimiter(
     $config->get('APP_SECRET'),
 );
 
-$authService = new AuthService($config, $session, $csrfToken, $rateLimiter, $logger);
+$credentials = new AdminCredentials(
+    $config,
+    new AdminPasswordRepository($paths->adminPassword),
+    $logger,
+);
+$authService = new AuthService($credentials, $session, $csrfToken, $rateLimiter, $logger);
 $authController = new AuthController($authService, $csrfToken);
+$passwordController = new PasswordController(
+    new PasswordService($credentials, $authService, new PasswordValidator(), $rateLimiter, $logger),
+    $authService,
+    $csrfToken,
+);
 $adminContentController = new AdminContentController($contentRepository, $logger);
 $uploadController = new UploadController(new UploadService($paths->uploads), $logger);
 
@@ -190,6 +205,14 @@ $router->add(
     'POST',
     '/api/admin/logout',
     $admin->withLogin(static fn (): JsonResponse => $authController->logout()),
+);
+
+$router->add(
+    'POST',
+    '/api/admin/password',
+    $admin->withLogin(
+        static fn (Request $request): JsonResponse => $passwordController->update($request),
+    ),
 );
 
 /*

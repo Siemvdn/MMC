@@ -78,6 +78,36 @@ final class AtomicJsonFileTest extends TestCase
         self::assertFileDoesNotExist($this->path . '.bak');
     }
 
+    public function testUpdateBuildsOnTheCurrentContents(): void
+    {
+        $file = new AtomicJsonFile($this->path, keepBackup: false);
+        $addOne = static fn (array $data): array => ['aantal' => ($data['aantal'] ?? 0) + 1];
+
+        $file->update($addOne);
+        $file->update($addOne);
+
+        self::assertSame(['aantal' => 2], $file->read());
+    }
+
+    public function testUpdateWritesNothingWhenThereIsNothingToChange(): void
+    {
+        (new AtomicJsonFile($this->path))->update(static fn (): ?array => null);
+
+        self::assertFileDoesNotExist($this->path);
+    }
+
+    /** Op Windows bestaan deze rechten niet; op de server wel, en daar telt het. */
+    public function testCanBeGivenStricterPermissions(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            self::markTestSkipped('Windows kent geen bestandsrechten zoals op de server.');
+        }
+
+        (new AtomicJsonFile($this->path, keepBackup: false, permissions: 0600))->write(['geheim' => true]);
+
+        self::assertSame(0600, fileperms($this->path) & 0777);
+    }
+
     public function testLeavesNoTemporaryFilesBehind(): void
     {
         (new AtomicJsonFile($this->path))->write(['iets' => true]);

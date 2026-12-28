@@ -85,6 +85,7 @@ de reden staat in `src/Http/README.md`.
 | GET | `/api/admin/session` | sessie | inlogstatus plus CSRF-token voor het beheer |
 | POST | `/api/admin/login` | token | inloggen; rate limited |
 | POST | `/api/admin/logout` | admin | uitloggen, sessie server-side ongeldig maken |
+| POST | `/api/admin/password` | admin | het beheerwachtwoord wijzigen; vraagt ook het huidige, rate limited |
 | GET | `/api/admin/content/{page}` | admin | de ruwe JSON, inclusief `_todo` en `site` |
 | POST | `/api/admin/content/{page}` | admin | content van één pagina (of `site`) opslaan na validatie |
 | POST | `/api/admin/content/{page}/vorige-versie` | admin | de `.bak` van de vorige opslag terugzetten |
@@ -129,12 +130,33 @@ Drie dingen gebeuren onderweg in de Service:
 - de `X-Powered-By`-header met het PHP-versienummer is verwijderd;
 - de content-Repository schrijft atomisch, met `flock()`, met backup en met
   validatie vooraf;
-- inloggen: generieke foutmelding, lockout na 5 pogingen, nieuw sessie-ID en
-  nieuw CSRF-token na een geslaagde login;
+- inloggen: generieke foutmelding, nieuw sessie-ID en nieuw CSRF-token na een
+  geslaagde login;
+- de blokkade: na 5 pogingen een kwartier dicht, gerekend vanaf de laatste
+  poging. Elke poging wordt geteld vóórdat het wachtwoord bekeken wordt, onder
+  één slot; anders glippen gelijktijdige pogingen er samen doorheen;
+- het wachtwoord wijzigen: alleen met het huidige erbij, nieuw sessie-ID, en
+  alle andere sessies zijn daarna ongeldig;
 - uploads: whitelist op type, inhoud gecontroleerd met `getimagesize()`, nieuwe
   bestandsnaam met `random_bytes()`, groottelimiet;
 - een onleesbaar contentbestand geeft een 500 met een neutrale tekst, terwijl
   de werkelijke oorzaak in `storage/logs/error.log` belandt.
+
+## Waar het beheerwachtwoord staat
+
+Om te beginnen geldt `ADMIN_PASSWORD_HASH` uit `.env`. Wijzigt de beheerder het
+in het beheer, dan schrijft `AdminPasswordRepository` de nieuwe hash naar
+`storage/auth/password.json` (alleen leesbaar voor PHP zelf), en dat bestand
+gaat vanaf dan voor.
+
+- **Vergeten?** Verwijder het bestand via SFTP; `.env` geldt dan weer. Er is
+  bewust geen "wachtwoord vergeten" per mail: dat zou een tweede manier zijn om
+  binnen te komen, die net zo goed beveiligd moet worden als de eerste.
+- **Beschadigd?** Dan kan niemand inloggen, en staat de oorzaak in
+  `storage/logs/error.log`. Terugvallen op `.env` zou een oud, misschien
+  uitgelekt wachtwoord ongemerkt weer geldig maken.
+- Elke sessie onthoudt bij welk wachtwoord ze hoort. Verandert het, dan vervalt
+  ze vanzelf.
 
 ## Nog te doen
 

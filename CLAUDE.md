@@ -132,6 +132,7 @@ project-root/
 │   │   ├── Config/             # env-loader, paden
 │   │   └── Utils/
 │   ├── storage/
+│   │   ├── auth/               # het beheerwachtwoord (hash), zodra het in het beheer gewijzigd is
 │   │   └── content/            # home.json, over-ons.json, projecten.json, contact.json, … — NIET publiek toegankelijk
 │   ├── tools/                  # hash-password.php (en lokaal phpunit.phar)
 │   ├── .env.example            # nooit .env zelf committen
@@ -220,6 +221,7 @@ project-root/
 | GET | `/api/admin/session` | publiek | inlogstatus plus CSRF-token voor het beheer |
 | POST | `/api/admin/login` | publiek (met CSRF-token) | inloggen |
 | POST | `/api/admin/logout` | admin | uitloggen |
+| POST | `/api/admin/password` | admin | beheerwachtwoord wijzigen (vraagt ook het huidige) |
 | GET | `/api/admin/content/{page}` | admin | ruwe content van één pagina (of `site`) ophalen, inclusief `_todo` |
 | POST | `/api/admin/content/{page}` | admin | content van één pagina (of `site`) bijwerken |
 | POST | `/api/admin/content/{page}/vorige-versie` | admin | de vorige versie (`.bak`) terugzetten |
@@ -263,10 +265,11 @@ Er is bewust gekozen voor JSON-bestanden in plaats van een database (afweging in
 
 ### Authenticatie (admin-CMS)
 - Wachtwoorden hashen met `password_hash()` (bcrypt/argon2id), verifiëren met `password_verify()`. Nooit zelf een hash-algoritme verzinnen. De hash maak je met `php backend/tools/hash-password.php`; het wachtwoord zelf komt nergens te staan.
+- **Wachtwoord wijzigen kan in het beheer** (besloten 28 december 2026). Dat vraagt altijd het huidige wachtwoord, minstens 12 tekens voor het nieuwe, en maakt alle andere sessies ongeldig. De nieuwe hash staat in `storage/auth/password.json` en gaat voor op `ADMIN_PASSWORD_HASH` in `.env`. Is dat bestand beschadigd, dan kan niemand inloggen; er wordt nooit stil teruggevallen op `.env`. Vergeten wachtwoord: het bestand via SFTP verwijderen. Een "wachtwoord vergeten" per mail is er bewust niet.
 - Sessie-ID regenereren direct na succesvolle login (`session_regenerate_id(true)`).
 - Sessiecookies: `HttpOnly`, `Secure`, `SameSite=Strict`.
 - Sessie laten verlopen na inactiviteit (30 minuten); expliciet server-side invalideren bij uitloggen.
-- Rate limiting/lockout op het loginformulier (max. 5 pogingen, daarna tijdelijke blokkade) — voorkomt brute force.
+- Rate limiting/lockout op het loginformulier (max. 5 pogingen, daarna een kwartier geblokkeerd, gerekend vanaf de laatste poging) — voorkomt brute force. Een poging wordt geteld vóórdat het wachtwoord gecontroleerd wordt, in één stap onder een slot: tel je pas achteraf, dan glippen gelijktijdige pogingen er samen doorheen. Hetzelfde geldt voor het huidige wachtwoord bij het wijzigen.
 - Altijd een **generieke foutmelding** bij mislukte login ("gebruikersnaam of wachtwoord onjuist"), nooit specificeren welk van de twee fout was.
 - Alleen HTTPS toestaan voor het admin-gedeelte (forceer redirect van http naar https).
 

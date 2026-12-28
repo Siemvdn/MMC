@@ -45,6 +45,24 @@ export function logout(csrfToken: string): Promise<{ loggedIn: boolean }> {
 }
 
 /**
+ * Wijzigt het beheerwachtwoord.
+ *
+ * De server vernieuwt daarbij de sessie, dus net als bij `login` bevat het
+ * antwoord een nieuw CSRF-token. Alle andere sessies zijn daarna ongeldig.
+ */
+export function changePassword(
+  currentPassword: string,
+  newPassword: string,
+  csrfToken: string,
+): Promise<AdminSession> {
+  return requestJson<AdminSession>('/api/admin/password', {
+    method: 'POST',
+    body: { currentPassword, newPassword },
+    csrfToken,
+  });
+}
+
+/**
  * De content zoals hij in het bestand staat, inclusief de aantekeningen.
  *
  * De publieke API haalt die weg; hier komen ze mee, want de beheerder bewerkt

@@ -21,7 +21,8 @@ export interface ToastProviderProps {
  *
  * Foutmeldingen blijven staan tot ze weggeklikt worden. Dat is met opzet: een
  * fout die na een paar seconden vanzelf verdwijnt kun je missen, en dan sta je
- * met een niet-opgeslagen wijziging zonder te weten waarom.
+ * met een niet-opgeslagen wijziging zonder te weten waarom. Lukt het daarna
+ * alsnog, dan verdwijnen ze wel: "gewijzigd" naast "klopt niet" verwart alleen.
  */
 export function ToastProvider({ children }: ToastProviderProps) {
   const [messages, setMessages] = useState<ToastMessage[]>([]);
@@ -35,7 +36,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
     (tone: ToastTone, text: string, details?: string[]) => {
       const id = nextId.current++;
 
-      setMessages((current) => [...current, { id, tone, text, details }]);
+      setMessages((current) => [
+        ...(tone === 'success' ? current.filter((message) => message.tone !== 'error') : current),
+        { id, tone, text, details },
+      ]);
 
       if (tone === 'success') {
         setTimeout(() => {

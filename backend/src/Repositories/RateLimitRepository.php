@@ -8,11 +8,11 @@ use App\Utils\AtomicJsonFile;
 use App\Utils\JsonFileError;
 
 /**
- * Houdt mislukte pogingen bij, per soort actie.
+ * Houdt pogingen bij, per soort actie.
  *
- * Er is geen database (§3), dus dit gaat in JSON-bestanden — via dezelfde
- * atomische schrijfwijze als de content, zodat twee gelijktijdige pogingen
- * elkaars telling niet overschrijven.
+ * Er is geen database (§3), dus dit gaat in JSON-bestanden. Bijwerken gebeurt
+ * onder één slot, zodat twee gelijktijdige pogingen elkaars telling niet
+ * overschrijven.
  *
  * Deze laag telt alleen; wát een teveel is, bepaalt RateLimiter.
  */
@@ -31,46 +31,67 @@ final class RateLimitRepository
     }
 
     /**
-     * @return array{attempts: int, firstAttempt: int}|null
+     * @return array{attempts: int, lastAttempt: int}|null
      */
     public function find(string $bucket, string $key): ?array
     {
-        $records = $this->readAll($bucket);
-        $record = $records[$key] ?? null;
+        return self::recordFrom($this->readAll($bucket)[$key] ?? null);
+    }
 
+    /**
+     * Past één record aan, zonder dat een ander verzoek er tussendoor kan.
+     *
+     * @param callable(array{attempts: int, lastAttempt: int}|null): (array{attempts: int, lastAttempt: int}|null) $change
+     *        Krijgt het huidige record en geeft het nieuwe terug, of `null`
+     *        om niets te wijzigen.
+     */
+    public function update(string $bucket, string $key, callable $change): void
+    {
+        $this->fileFor($bucket)->update(
+            function (array $records) use ($key, $change): ?array {
+                $changed = $change(self::recordFrom($records[$key] ?? null));
+
+                if ($changed === null) {
+                    return null;
+                }
+
+                return [$key => $changed] + $this->prune($records);
+            },
+        );
+    }
+
+    public function remove(string $bucket, string $key): void
+    {
+        $this->fileFor($bucket)->update(
+            function (array $records) use ($key): ?array {
+                if (!array_key_exists($key, $records)) {
+                    return null;
+                }
+
+                unset($records[$key]);
+
+                return $this->prune($records);
+            },
+        );
+    }
+
+    /**
+     * @return array{attempts: int, lastAttempt: int}|null
+     */
+    private static function recordFrom(mixed $record): ?array
+    {
         if (!is_array($record)) {
             return null;
         }
 
         $attempts = $record['attempts'] ?? null;
-        $firstAttempt = $record['firstAttempt'] ?? null;
+        $lastAttempt = $record['lastAttempt'] ?? null;
 
-        if (!is_int($attempts) || !is_int($firstAttempt)) {
+        if (!is_int($attempts) || !is_int($lastAttempt)) {
             return null;
         }
 
-        return ['attempts' => $attempts, 'firstAttempt' => $firstAttempt];
-    }
-
-    public function save(string $bucket, string $key, int $attempts, int $firstAttempt): void
-    {
-        $records = $this->prune($this->readAll($bucket));
-        $records[$key] = ['attempts' => $attempts, 'firstAttempt' => $firstAttempt];
-
-        $this->fileFor($bucket)->write($records);
-    }
-
-    public function remove(string $bucket, string $key): void
-    {
-        $records = $this->prune($this->readAll($bucket));
-
-        if (!array_key_exists($key, $records)) {
-            return;
-        }
-
-        unset($records[$key]);
-
-        $this->fileFor($bucket)->write($records);
+        return ['attempts' => $attempts, 'lastAttempt' => $lastAttempt];
     }
 
     /**
@@ -115,9 +136,9 @@ final class RateLimitRepository
                     return false;
                 }
 
-                $firstAttempt = $record['firstAttempt'] ?? null;
+                $lastAttempt = $record['lastAttempt'] ?? null;
 
-                return is_int($firstAttempt) && $firstAttempt > $cutoff;
+                return is_int($lastAttempt) && $lastAttempt > $cutoff;
             },
         );
     }

@@ -28,6 +28,8 @@ halverwege afbreekt.
 | `ContentNotFound` | Het bestand bestaat niet — wordt een 404. |
 | `ContentUnavailable` | Het bestand is onleesbaar of het schrijven mislukte — wordt een 500. |
 | `InvalidContent` | De structuur klopt niet. Draagt alle validatiefouten mee, niet alleen de eerste. |
+| `AdminPasswordRepository` | De hash van het beheerwachtwoord, in `storage/auth/`. Zonder backup: een oud wachtwoord hoort nergens te blijven liggen. |
+| `RateLimitRepository` | De tellers van mislukte pogingen, in `storage/rate-limit/`. |
 
 ## Waarom lezen geen lock nodig heeft
 

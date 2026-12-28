@@ -46,6 +46,25 @@ export function ManualStart() {
         <p>
           Klaar met werken? Klik links onderaan op <strong>Uitloggen</strong>.
         </p>
+
+        <h3>Uw wachtwoord wijzigen</h3>
+        <ol>
+          <li>
+            Klik links in het menu op <strong>Wachtwoord</strong>.
+          </li>
+          <li>
+            Vul uw huidige wachtwoord in, en daarna twee keer het nieuwe. Dat moet minstens twaalf
+            tekens lang zijn. Een zin van een paar woorden is makkelijk te onthouden en sterk.
+          </li>
+          <li>
+            Klik op <strong>Wachtwoord wijzigen</strong>.
+          </li>
+        </ol>
+        <p>
+          Het nieuwe wachtwoord geldt meteen. Was er op een ander apparaat nog iemand ingelogd, dan
+          moet die opnieuw inloggen. Doe dit dus ook als u denkt dat iemand anders het wachtwoord
+          kent.
+        </p>
       </ManualSection>
 
       <ManualSection id="scherm" title="2. Het scherm in één oogopslag">
@@ -53,8 +72,9 @@ export function ManualStart() {
         <ul>
           <li>
             <strong>Links het menu.</strong> Hier kiest u welke pagina u wilt aanpassen: Home, Over
-            ons, Contact, Privacyverklaring, Algemene voorwaarden, Bedrijfsgegevens, en deze
-            handleiding. De pagina waar u nu op zit, heeft een gekleurd vlak.
+            ons, Projecten, Contact, Privacyverklaring, Algemene voorwaarden en Bedrijfsgegevens.
+            Daaronder staan deze handleiding en uw wachtwoord. De pagina waar u nu op zit, heeft een
+            gekleurd vlak.
           </li>
           <li>
             <strong>In het midden de vakken om te typen.</strong> Dit is waar u dingen aanpast.

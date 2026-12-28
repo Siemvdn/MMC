@@ -60,7 +60,7 @@ export function AdminApp() {
     <EditorPage
       username={session.username ?? ''}
       csrfToken={session.csrfToken}
-      onLoggedOut={retry}
+      onSessionChange={replace}
       onLogout={() => {
         if (!busy) {
           void handleLogout();

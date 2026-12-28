@@ -46,3 +46,7 @@ backend/storage/sessions/*
 !backend/storage/sessions/.gitkeep
 backend/storage/rate-limit/*
 !backend/storage/rate-limit/.gitkeep
+
+# Het beheerwachtwoord (alleen de hash), zodra dat in het beheer gewijzigd is.
+backend/storage/auth/*
+!backend/storage/auth/.gitkeep

@@ -39,16 +39,14 @@ final class ContactService
     /** @param array<array-key, mixed> $body */
     public function send(array $body, string $clientIp): ContactResult
     {
-        if ($this->rateLimiter->isBlocked(self::RATE_LIMIT_BUCKET, $clientIp)) {
-            return ContactResult::blocked();
-        }
-
         /*
          * Elke poging telt mee, ook een geldige. Anders dan bij inloggen is er
          * hier geen "juist antwoord" dat de teller weer op nul zet — het doel
          * is spam beperken, niet raden tegenhouden.
          */
-        $this->rateLimiter->registerFailure(self::RATE_LIMIT_BUCKET, $clientIp);
+        if (!$this->rateLimiter->registerAttempt(self::RATE_LIMIT_BUCKET, $clientIp)) {
+            return ContactResult::blocked();
+        }
 
         if ($this->isFilledByBot($body)) {
             return ContactResult::success();
