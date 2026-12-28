@@ -77,8 +77,9 @@ export function ManualStart() {
             gekleurd vlak.
           </li>
           <li>
-            <strong>In het midden de vakken om te typen.</strong> Dit is waar u dingen aanpast.
-            Onderaan staan de knoppen <strong>Opslaan</strong> en{' '}
+            <strong>In het midden de vakken om te typen.</strong> Dit is waar u dingen aanpast. De
+            knop <strong>Opslaan</strong> blijft onderin beeld staan, waar u ook bent op de pagina.
+            Ernaast ziet u of er nog iets op te slaan is. Helemaal onderaan staat{' '}
             <strong>Vorige versie terugzetten</strong>.
           </li>
           <li>

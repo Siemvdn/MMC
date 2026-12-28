@@ -87,14 +87,6 @@
   font-size: var(--font-size-h3);
 }
 
-.saved {
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-  font-size: var(--font-size-micro);
-}
-
 /* ── Meldingen ────────────────────────────────────────────────────────── */
 
 .notice {

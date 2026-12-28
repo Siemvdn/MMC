@@ -22,6 +22,7 @@ import { Handleiding } from './Handleiding';
 import { PasswordPage } from './PasswordPage';
 import { PreviewPane } from './PreviewPane';
 import { companionOf, previewFor } from './previewContent';
+import { SaveBar } from './SaveBar';
 import { SectionEditor } from './SectionEditor';
 import { SiteFields } from './SiteFields';
 import {
@@ -145,6 +146,9 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
   const { state, retry } = useFetch(load);
 
   const [draft, setDraft] = useState<AdminContent | null>(null);
+  // Wat er op de server staat. Elke wijziging levert een nieuw object op, dus
+  // zolang `draft` hetzelfde object is, valt er niets op te slaan.
+  const [stored, setStored] = useState<AdminContent | null>(null);
   const [hasPrevious, setHasPrevious] = useState(false);
   const [limits, setLimits] = useState<Record<string, number>>({});
   const [choices, setChoices] = useState<Record<string, string[]>>({});
@@ -174,6 +178,7 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
   useEffect(() => {
     if (state.status === 'success') {
       setDraft(state.data.content);
+      setStored(state.data.content);
       setHasPrevious(state.data.hasPreviousVersion);
       setLimits(state.data.limits);
       setChoices(state.data.choices);
@@ -231,6 +236,7 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
     try {
       const response = await saveContent(page, draft, csrfToken);
       setDraft(response.content);
+      setStored(response.content);
       setHasPrevious(response.hasPreviousVersion);
       setSavedAt(new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }));
       showSuccess('De wijzigingen zijn opgeslagen.');
@@ -247,6 +253,7 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
     try {
       const response = await restoreContent(page, csrfToken);
       setDraft(response.content);
+      setStored(response.content);
       setHasPrevious(response.hasPreviousVersion);
       setSavedAt(null);
       showSuccess('De vorige versie is teruggezet.');
@@ -280,6 +287,17 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
    * tussen de twee.
    */
   const editorVisible = isWide || !previewVisible;
+
+  const saveBar = (
+    <SaveBar
+      busy={busy}
+      hasUnsavedChanges={draft !== stored}
+      savedAt={savedAt}
+      onSave={() => {
+        void handleSave();
+      }}
+    />
+  );
 
   return (
     <div className={`${styles.workspace} ${previewVisible && isWide ? '' : styles.workspaceSolo}`}>
@@ -316,7 +334,6 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
             <h1 className={styles.title}>{label} bewerken</h1>
 
             <div className={styles.viewSwitch}>
-              {savedAt !== null && <span className={styles.saved}>Opgeslagen om {savedAt}</span>}
               {isWide && preview !== null && (
                 <button
                   type="button"
@@ -350,15 +367,6 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
 
           <div className={styles.actions}>
             <Button
-              disabled={busy}
-              onClick={() => {
-                void handleSave();
-              }}
-            >
-              {busy ? 'Bezig…' : 'Opslaan'}
-            </Button>
-
-            <Button
               variant="secondary"
               disabled={busy || !hasPrevious}
               onClick={() => {
@@ -368,6 +376,8 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
               Vorige versie terugzetten
             </Button>
           </div>
+
+          {saveBar}
         </div>
       )}
 
@@ -382,6 +392,10 @@ function DocumentEditor({ page, csrfToken }: DocumentEditorProps) {
           />
         </div>
       )}
+
+      {/* Op een smal scherm staat het voorbeeld alleen in beeld; ook dan moet
+          de knop er zijn. */}
+      {!editorVisible && saveBar}
     </div>
   );
 }

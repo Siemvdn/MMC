@@ -270,6 +270,9 @@
   /* De hoogte van de grote knoppen in de kop en het afsluitende blok. */
   --control-height-large: 52px;
 
+  /* De vaste balk met de knop Opslaan in het beheer (SaveBar). */
+  --save-bar-height: 72px;
+
   /* ── Beeldverhoudingen ──────────────────────────────────────────────── */
   --ratio-portrait: 4 / 5;
   --ratio-landscape: 4 / 3;

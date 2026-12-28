@@ -42,6 +42,7 @@ Markeer elk feit als ✅ **Bevestigd** of ⏳ **Nog niet bevestigd — niet gebr
 - ✅ **Bevestigd** — Per lid komen er ook een telefoonnummer, een e-mailadres en een korte omschrijving bij. De omschrijving moet kort blijven, zodat de kaarten er netjes uitzien; de grens is 160 tekens. (Doorgegeven door de ontwikkelaar, 9 november 2026.)
 - ✅ **Bevestigd** — Per project kunnen er meerdere foto's bij, zodat de leden echte projecten kunnen laten zien. Op de Projecten-pagina staat per project één pakkende foto met een korte samenvatting; een klik opent een venster met alle foto's om doorheen te bladeren en een uitgebreide tekst eronder. (Doorgegeven door de ontwikkelaar, 27 december 2026.)
 - ✅ **Bevestigd** — Projectfoto's mogen staand of liggend zijn en worden nooit bijgesneden: elke foto staat er helemaal op, in zijn eigen verhouding. (Doorgegeven door de ontwikkelaar, 28 december 2026.)
+- ✅ **Bevestigd** — In het beheer staat de knop Opslaan altijd in beeld, en de beheerder kan zelf het wachtwoord wijzigen. (Doorgegeven door de ontwikkelaar, 28 december 2026.)
 - [TODO: bevestigde feiten over het collectief en de makers.]
 - Schrijf de tekst voorlopig kort en feitelijk, uitsluitend gebaseerd op bevestigde punten. Geen persoonlijke details of anekdotes verzinnen die niet expliciet zijn aangeleverd — die komen er later bij als de klant zelf via de CMS aanvult of corrigeert.
 

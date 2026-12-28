@@ -5,7 +5,8 @@
 .stack {
   position: fixed;
   right: var(--space-4);
-  bottom: var(--space-4);
+  /* In het beheer schuift de stapel omhoog, zodat hij de knop Opslaan vrijlaat. */
+  bottom: var(--toast-offset, var(--space-4));
   z-index: 100;
 
   display: flex;

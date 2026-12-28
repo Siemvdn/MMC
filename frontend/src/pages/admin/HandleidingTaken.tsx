@@ -18,8 +18,9 @@ export function ManualTasks() {
           </li>
           <li>Kijk rechts in het voorbeeld of het er goed uitziet.</li>
           <li>
-            Klik onderaan op de knop <strong>Opslaan</strong>. Pas dan staat het op de website. U
-            ziet rechts onderin een groene melding: &ldquo;De wijzigingen zijn opgeslagen&rdquo;.
+            Klik op de knop <strong>Opslaan</strong>, die altijd onderin beeld staat. Pas dan staat
+            het op de website. U ziet rechts onderin een groene melding: &ldquo;De wijzigingen zijn
+            opgeslagen&rdquo;.
           </li>
         </ol>
         <Warning>
@@ -60,7 +61,7 @@ export function ManualTasks() {
             staat, bijvoorbeeld &ldquo;[TODO: voorbeeld van een fotobeschrijving]&rdquo;.
           </li>
           <li>
-            Klik onderaan op <strong>Opslaan</strong>.
+            Klik op <strong>Opslaan</strong>.
           </li>
         </ol>
         <p>
