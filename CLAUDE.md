@@ -41,6 +41,7 @@ Markeer elk feit als ✅ **Bevestigd** of ⏳ **Nog niet bevestigd — niet gebr
 - ✅ **Bevestigd** — Leden en projecten staan bij elk bezoek in een andere volgorde, zodat iedereen evenveel kans heeft om als eerste gezien te worden. Dat geldt ook voor het uitgelichte project en de projecten op Home; de volgorde in het beheer is alleen voor het eigen overzicht. (Doorgegeven door de ontwikkelaar, 22 december 2026.)
 - ✅ **Bevestigd** — Per lid komen er ook een telefoonnummer, een e-mailadres en een korte omschrijving bij. De omschrijving moet kort blijven, zodat de kaarten er netjes uitzien; de grens is 160 tekens. (Doorgegeven door de ontwikkelaar, 9 november 2026.)
 - ✅ **Bevestigd** — Per project kunnen er meerdere foto's bij, zodat de leden echte projecten kunnen laten zien. Op de Projecten-pagina staat per project één pakkende foto met een korte samenvatting; een klik opent een venster met alle foto's om doorheen te bladeren en een uitgebreide tekst eronder. (Doorgegeven door de ontwikkelaar, 27 december 2026.)
+- ✅ **Bevestigd** — Projectfoto's mogen staand of liggend zijn en worden nooit bijgesneden: elke foto staat er helemaal op, in zijn eigen verhouding. (Doorgegeven door de ontwikkelaar, 28 december 2026.)
 - [TODO: bevestigde feiten over het collectief en de makers.]
 - Schrijf de tekst voorlopig kort en feitelijk, uitsluitend gebaseerd op bevestigde punten. Geen persoonlijke details of anekdotes verzinnen die niet expliciet zijn aangeleverd — die komen er later bij als de klant zelf via de CMS aanvult of corrigeert.
 
@@ -251,6 +252,7 @@ Er is bewust gekozen voor JSON-bestanden in plaats van een database (afweging in
 - **Atomisch schrijven**: schrijf eerst naar een tijdelijk bestand en hernoem dat pas naar het definitieve bestand (`rename()`), zodat een afgebroken schrijfactie nooit een kapot bestand achterlaat.
 - **File locking** (`flock()`) bij het schrijven, om race conditions te voorkomen — met één beheerder een kleine kans, maar goedkoop om af te dekken.
 - **Automatische backup** van de vorige versie bij elke update (bv. `over-ons.json.bak`), zodat een foutieve wijziging terug te draaien is.
+- **Afmetingen van foto's staan niet in de JSON**: de publieke API leest ze uit het bestand en stuurt ze bij projecten mee als `imageSize`. Daarmee houdt de pagina de juiste ruimte vrij voor een foto in zijn eigen verhouding (§12, CLS).
 - **Afbeeldingen staan niet ín de JSON**, alleen het pad ernaartoe. De bestanden zelf staan publiek in `public/uploads/`, volgens de regels in §11 (bestandsuploads).
 - **Contactformulier**: verstuurt direct een e-mail naar de klant (PHP `mail()`) — hoeft niet apart opgeslagen te worden. Het vraagt alleen naam, e-mailadres en bericht (§15). Wil de klant later een overzicht van aanvragen kunnen terugzien, voeg dan een simpel JSON-logboek toe — pas op het moment dat die wens er is.
 - **Groeipad**: komen er later structuren bij die wél relaties/zoekopdrachten nodig hebben (bijv. een boekingssysteem met beschikbaarheid), voeg dan pas op dát moment een database toe. Dankzij de Repository-laag (§8) verandert dan alleen die laag, niet de Controllers of Services.

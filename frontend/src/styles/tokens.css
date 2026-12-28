@@ -240,6 +240,8 @@
      dan projectfoto's, dus passen er meer naast elkaar. */
   --card-min-member: 220px;
   --card-min-project: 300px;
+  /* Hoger wordt de foto van het uitgelichte project niet, ook niet als hij staand is. */
+  --featured-photo-max-height: 560px;
   /* Een breed logo in de kop mag niet breder worden dan dit (BrandLogo). */
   --brand-logo-max-width: 180px;
   /* Een tekstblok met knop zonder foto staat als kaart van hoogstens deze breedte. */
@@ -271,7 +273,6 @@
   /* ── Beeldverhoudingen ──────────────────────────────────────────────── */
   --ratio-portrait: 4 / 5;
   --ratio-landscape: 4 / 3;
-  --ratio-wide: 16 / 10;
 
   /* ── Vorm ───────────────────────────────────────────────────────────── */
   --radius-sm: 2px;

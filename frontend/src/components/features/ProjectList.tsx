@@ -14,6 +14,13 @@ import { sectionClass, type SectionComponentProps } from './sectionShared';
 import styles from './Collections.module.css';
 
 /**
+ * Tot en met dit aantal staan de kaarten op één rij. Daarboven sluiten ze in
+ * kolommen op elkaar aan, zodat een hoge staande foto geen gat laat vallen
+ * onder de liggende ernaast.
+ */
+const MAX_IN_ONE_ROW = 3;
+
+/**
  * De projecten: het eerste groot als uitgelicht project, de rest als kaarten
  * eronder.
  *
@@ -47,7 +54,13 @@ export function ProjectList({
         )}
 
         {others.length > 0 && (
-          <ul className={`${styles.grid} ${styles.gridProjects}`}>
+          <ul
+            className={
+              others.length > MAX_IN_ONE_ROW
+                ? styles.columnsProjects
+                : `${styles.grid} ${styles.gridProjects}`
+            }
+          >
             {others.map((project, index) => (
               <ProjectCard
                 key={`${project.title}-${String(index)}`}
@@ -84,7 +97,8 @@ function FeaturedProject({
       <CardImage
         src={project.image}
         alt={project.imageAlt}
-        shape="wide"
+        shape="natural"
+        size={project.imageSize}
         className={styles.featuredImage}
       />
 

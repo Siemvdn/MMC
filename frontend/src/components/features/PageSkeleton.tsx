@@ -15,7 +15,7 @@ import styles from './PageSkeleton.module.css';
  */
 export function PageSkeleton() {
   return (
-    <div role="status">
+    <div role="status" className={styles.page}>
       <VisuallyHidden>De inhoud wordt geladen.</VisuallyHidden>
 
       <section className={`${styles.section} ${skeleton.reveal}`} aria-hidden="true">

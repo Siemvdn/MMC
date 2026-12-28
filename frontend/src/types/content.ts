@@ -182,6 +182,12 @@ export interface MembersSection {
   members: Member[];
 }
 
+/** Breedte en hoogte van een foto, in pixels. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
 /** Eén project. Alleen de titel is verplicht. */
 export interface Project {
   title: string;
@@ -192,6 +198,11 @@ export interface Project {
   description: string;
   image: string | null;
   imageAlt: string;
+  /**
+   * De maten van de hoofdfoto. Staat niet in de content: de publieke API leest
+   * ze uit het bestand en stuurt ze mee. In het beheer ontbreken ze dus.
+   */
+  imageSize?: ImageSize;
   /*
    * Het verhaal en de extra foto's kwamen later. In projecten die al op de
    * server stonden ontbreken ze, en dat telt als leeg: vandaar optioneel.

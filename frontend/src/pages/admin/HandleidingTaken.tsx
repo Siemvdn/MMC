@@ -64,6 +64,12 @@ export function ManualTasks() {
           </li>
         </ol>
         <p>
+          Bij een project mag een foto <strong>staand of liggend</strong> zijn. Hij komt helemaal op
+          de website, er wordt niets afgesneden. U hoeft een foto dus niet zelf bij te snijden.
+          Alleen de foto van een lid krijgt een vast staand vak, zodat alle leden even groot in
+          beeld staan.
+        </p>
+        <p>
           Wilt u de foto weghalen? Klik op <strong>Verwijderen</strong> naast de foto en daarna op{' '}
           <strong>Opslaan</strong>.
         </p>

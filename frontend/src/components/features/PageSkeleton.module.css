@@ -1,4 +1,13 @@
 /*
+ * Minstens een scherm hoog, zodat de voettekst tijdens het laden onder de vouw
+ * blijft. Anders staat hij even in beeld en springt hij weg zodra de content er
+ * is; dat alleen al gaat over de grens voor verschuiving (CLS, CLAUDE.md §12).
+ */
+.page {
+  min-height: 100vh;
+}
+
+/*
  * Dezelfde maten als de paginakop in Sections.module.css, zodat er bijna
  * niets verspringt als de echte kop binnenkomt.
  */

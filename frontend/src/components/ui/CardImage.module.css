@@ -15,8 +15,12 @@
   aspect-ratio: var(--ratio-landscape);
 }
 
-.wide {
-  aspect-ratio: var(--ratio-wide);
+/*
+ * De eigen verhouding van de foto, dus er valt niets af. Zolang die nog niet
+ * bekend is, en bij een project zonder foto, staat er een liggend vlak.
+ */
+.natural {
+  aspect-ratio: var(--photo-ratio, var(--ratio-landscape));
 }
 
 /* Geen foto: het vlak houdt de maat vast, zodat het raster recht blijft. */

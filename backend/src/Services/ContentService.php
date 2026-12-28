@@ -27,8 +27,10 @@ final class ContentService
         'projects' => 'projects',
     ];
 
-    public function __construct(private readonly ContentRepository $repository)
-    {
+    public function __construct(
+        private readonly ContentRepository $repository,
+        private readonly ImageDimensions $dimensions,
+    ) {
     }
 
     /**
@@ -49,7 +51,10 @@ final class ContentService
     {
         $content = $this->withoutNotes($this->repository->read($page));
 
-        $content['sections'] = $this->withoutUnfilledSections($content['sections'] ?? null);
+        $content['sections'] = array_map(
+            $this->withPhotoSizes(...),
+            $this->withoutUnfilledSections($content['sections'] ?? null),
+        );
         $site = $this->withoutNotes($this->repository->read(ContentFile::Site));
 
         // Het ontvangstadres van het contactformulier is van de server, niet
@@ -59,6 +64,29 @@ final class ContentService
         $content['site'] = $site;
 
         return $content;
+    }
+
+    /**
+     * Zet bij elk project de afmetingen van de hoofdfoto.
+     *
+     * Alleen in dit antwoord, nooit in het contentbestand. Een project zonder
+     * leesbare foto krijgt het veld niet.
+     */
+    private function withPhotoSizes(mixed $section): mixed
+    {
+        if (!is_array($section) || !is_array($section['projects'] ?? null)) {
+            return $section;
+        }
+
+        foreach ($section['projects'] as $index => $project) {
+            $size = is_array($project) ? $this->dimensions->of($project['image'] ?? null) : null;
+
+            if ($size !== null) {
+                $section['projects'][$index]['imageSize'] = $size;
+            }
+        }
+
+        return $section;
     }
 
     /**

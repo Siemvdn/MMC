@@ -21,7 +21,7 @@ final class UploadService
      * Het publieke pad waaronder afbeeldingen bereikbaar zijn. Moet blijven
      * passen bij de whitelist in FieldValidator, die precies deze vorm eist.
      */
-    private const PUBLIC_PREFIX = '/uploads/';
+    public const PUBLIC_PREFIX = '/uploads/';
 
     /** Acht bytes geeft zestien hextekens; genoeg om nooit te botsen. */
     private const NAME_BYTES = 8;

@@ -21,7 +21,12 @@ export interface ProjectCardProps {
 export function ProjectCard({ project, titleTag: Title, onOpen }: ProjectCardProps) {
   return (
     <li className={`${styles.card} ${styles.cardClickable}`}>
-      <CardImage src={project.image} alt={project.imageAlt} shape="landscape" />
+      <CardImage
+        src={project.image}
+        alt={project.imageAlt}
+        shape="natural"
+        size={project.imageSize}
+      />
 
       <div className={styles.cardBody}>
         {project.category !== '' && <span className={styles.chip}>{project.category}</span>}

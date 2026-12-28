@@ -89,6 +89,7 @@ interface ProjectEntryFieldsProps {
 function ProjectEntryFields({ project, id, csrfToken, limits, onChange }: ProjectEntryFieldsProps) {
   return (
     <>
+      <p>De foto mag staand of liggend zijn. Hij komt er helemaal op, er wordt niets afgesneden.</p>
       <ImageField
         image={project.image}
         imageAlt={project.imageAlt}

@@ -28,6 +28,7 @@ use App\Services\AuthService;
 use App\Services\ContactRecipient;
 use App\Services\ContactService;
 use App\Services\ContentService;
+use App\Services\ImageDimensions;
 use App\Services\NativeMailer;
 use App\Services\RateLimiter;
 use App\Services\UploadService;
@@ -114,7 +115,7 @@ set_error_handler(
  * globale variabelen of servicelocators in het spel (CLAUDE.md §8).
  */
 $contentRepository = new ContentRepository($paths->content);
-$contentService = new ContentService($contentRepository);
+$contentService = new ContentService($contentRepository, new ImageDimensions($paths->uploads));
 $contentController = new ContentController($contentService, $logger);
 
 /*

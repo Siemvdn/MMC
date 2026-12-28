@@ -102,7 +102,7 @@ achter een eigen endpoint: elke pagina heeft ze nodig voor de footer, en één
 verzoek in plaats van twee scheelt een netwerkronde vóór de eerste weergave
 (§12, LCP). `site` is niet los op te vragen — `/api/content/site` geeft 404.
 
-Twee dingen gebeuren onderweg in de Service:
+Drie dingen gebeuren onderweg in de Service:
 
 - **Aantekeningen worden verwijderd.** Elke sleutel die met `_` begint gaat
   eruit, op elk niveau. Dat is geen opruimwerk maar een eis: in die
@@ -110,6 +110,11 @@ Twee dingen gebeuren onderweg in de Service:
   minimale data-exposure).
 - **Lege lijsten vallen weg.** Een `list` zonder items wordt niet
   meegestuurd; die zou anders als kop zonder inhoud op de pagina komen.
+- **Projecten krijgen de maten van hun hoofdfoto mee** (`imageSize`, met
+  `width` en `height`). Een foto staat op de site in zijn eigen verhouding, en
+  met de maten kan de browser de ruimte vrijhouden vóór hij geladen is (§12,
+  CLS). Ze komen uit het bestand zelf en staan dus niet in de content-JSON.
+  Ontbreekt de foto, dan ontbreekt ook `imageSize`.
 
 ## Wat vastligt en getest is
 

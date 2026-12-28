@@ -7,6 +7,7 @@ namespace App\Tests\Services;
 use App\Repositories\ContentFile;
 use App\Repositories\ContentRepository;
 use App\Services\ContentService;
+use App\Services\ImageDimensions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,7 +31,10 @@ final class ContentServiceTest extends TestCase
             self::fail('De tijdelijke testmap kon niet aangemaakt worden.');
         }
 
-        $this->service = new ContentService(new ContentRepository($this->directory));
+        $this->service = new ContentService(
+            new ContentRepository($this->directory),
+            new ImageDimensions($this->directory),
+        );
 
         $this->givenFileContains('site.json', [
             'businessName' => 'Een naam',
@@ -103,6 +107,44 @@ final class ContentServiceTest extends TestCase
 
         self::assertArrayNotHasKey('contactFormEmail', $site);
         self::assertSame('Een naam', $site['businessName']);
+    }
+
+    /** De site houdt met deze afmetingen ruimte vrij voor een staande of liggende foto. */
+    public function testAddsTheSizeOfAProjectPhoto(): void
+    {
+        $this->givenPhoto('staand.png', 1200, 1600);
+        $this->givenPage([self::projects([
+            ['title' => 'Kast', 'image' => '/uploads/staand.png'],
+            ['title' => 'Zonder foto', 'image' => null],
+            ['title' => 'Foto is weg', 'image' => '/uploads/bestaat-niet.png'],
+        ])]);
+
+        $projects = $this->service->pageContent(ContentFile::Projects)['sections'][0]['projects'];
+
+        self::assertSame(['width' => 1200, 'height' => 1600], $projects[0]['imageSize']);
+        self::assertArrayNotHasKey('imageSize', $projects[1]);
+        self::assertArrayNotHasKey('imageSize', $projects[2]);
+    }
+
+    /** Een pad in de content mag nooit een bestand buiten de uploadmap raken. */
+    public function testNeverLooksOutsideTheUploadFolder(): void
+    {
+        $this->givenPage([self::projects([
+            ['title' => 'Kast', 'image' => '/uploads/../../../projecten.json'],
+        ])]);
+
+        $projects = $this->service->pageContent(ContentFile::Projects)['sections'][0]['projects'];
+
+        self::assertArrayNotHasKey('imageSize', $projects[0]);
+    }
+
+    /** Alleen het begin van een PNG; meer leest getimagesize() niet. */
+    private function givenPhoto(string $filename, int $width, int $height): void
+    {
+        file_put_contents(
+            $this->directory . '/' . $filename,
+            "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . pack('NN', $width, $height) . "\x08\x02\0\0\0",
+        );
     }
 
     /** @param list<array<string, mixed>> $sections */
